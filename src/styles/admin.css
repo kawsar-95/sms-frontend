@@ -501,3 +501,29 @@ table[data-num~="7"] :is(td, th):nth-child(7), table[data-num~="8"] :is(td, th):
 .finance-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .finance-tabs::-webkit-scrollbar { display: none; }
 .finance-tab { flex: none; white-space: nowrap; }
+
+/* ---- Table toolbars and headers ------------------------------------------
+   The filter bar sits inside the panel with equal padding on all sides, one
+   border colour and one background for every control, and a divider above
+   the table header.                                                         */
+.exam-filters { padding: var(--space-card); border-bottom: 1px solid var(--border); align-items: center; }
+.exam-filters > * { margin: 0; }
+.search-input, .exam-filters select, .exam-filters input { border: 1px solid var(--input); background: var(--panel); color: var(--foreground); }
+.search-input { height: var(--h-control); color: var(--muted-foreground); }
+.search-input:focus-within, .exam-filters select:focus, .exam-filters input:focus { border-color: var(--gold); }
+.search-input input { border: 0; background: none; }
+/* Header band: same 1px rule weight as the rows, subtle emphasis via fill. */
+th { border-bottom: 1px solid var(--border); }
+thead th:first-child, tbody td:first-child { padding-left: var(--space-card); }
+thead th:last-child, tbody td:last-child { padding-right: var(--space-card); }
+.panel-title, .results-footer { padding-left: var(--space-card); padding-right: var(--space-card); }
+th, td { padding-left: var(--space-card); padding-right: var(--space-card); }
+
+/* Action cells stay real table cells (display:flex on a <td> broke row
+   borders and let the buttons wrap on top of each other). Compact 32px icon
+   buttons, never wrapping. */
+td.row-actions { display: table-cell; white-space: nowrap; }
+td.row-actions > * { vertical-align: middle; }
+td.row-actions > * + * { margin-left: 8px; }
+td.row-actions button { width: var(--h-compact); height: var(--h-compact); }
+td.row-actions button:not(:has(svg:only-child)) { width: auto; }
