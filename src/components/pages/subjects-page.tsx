@@ -176,7 +176,7 @@ export function SubjectsPage() {
         }
       />
       <Panel>
-        <DataTable headers={["NAME", "DEFAULT FULL MARKS", "ACTIONS"]} widths="2fr 1.3fr 1fr">
+        <DataTable headers={["NAME", "DEFAULT FULL MARKS", "ACTIONS"]} numeric={[1]} widths="2fr 1.3fr 1fr">
           {subjects.isLoading && <EmptyRow colSpan={3}>Loading…</EmptyRow>}
           {!subjects.isLoading && subjects.data?.length === 0 && (
             <EmptyRow colSpan={3}>No subjects yet — add the first one.</EmptyRow>

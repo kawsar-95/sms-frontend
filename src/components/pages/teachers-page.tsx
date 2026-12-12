@@ -468,7 +468,7 @@ function GeneralTab() {
     <Panel>
       <div className="panel-title">
         <h2>Teachers</h2>
-        <Button size="sm" onClick={() => setEditing("new")}>
+        <Button onClick={() => setEditing("new")}>
           <Plus size={14} />
           Add teacher
         </Button>
@@ -501,6 +501,7 @@ function GeneralTab() {
       </div>
       <DataTable
         headers={["", "NAME", "SALARY", "CLASSES & SUBJECTS", "NID", "DOB", "JOINING DATE", "STATUS", "ACTIONS"]}
+        numeric={[2]}
         widths=".7fr 1.3fr 1fr 1.4fr 1.1fr 1fr 1.1fr .8fr .8fr"
       >
         {teachers.isLoading && <EmptyRow colSpan={9}>Loading teachers…</EmptyRow>}

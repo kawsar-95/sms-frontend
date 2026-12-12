@@ -858,7 +858,7 @@ function MarksEntryGrid({
                   title={rowErrors[row.studentId]}
                 />
                 {rowErrors[row.studentId] && (
-                  <div style={{ color: "var(--red)", fontSize: 11, marginTop: 4 }}>
+                  <div style={{ color: "var(--red)", fontSize: 12, marginTop: 4 }}>
                     {rowErrors[row.studentId]}
                   </div>
                 )}
