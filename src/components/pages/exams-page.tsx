@@ -1183,7 +1183,7 @@ export function ExamsPage() {
               <td className="muted-cell">{exam.section?.name ?? "All"}</td>
               <td className="mono strong">{exam.examDate ?? "—"}</td>
               <td>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <div className="badge-stack">
                   {exam.publishedAt ? (
                     <Badge tone="green">Published</Badge>
                   ) : (
