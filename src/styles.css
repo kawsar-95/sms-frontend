@@ -27,10 +27,10 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--gold);
-  --font-sans: "DM Sans", sans-serif;
-  --font-serif: "Libre Baskerville", serif;
-  --font-mono: "Roboto Mono", monospace;
-  --font-script: "Caveat", cursive;
+  --font-sans: "Anek Bangla", sans-serif;
+  --font-serif: "Anek Bangla", sans-serif;
+  --font-mono: "Anek Bangla", sans-serif;
+  --font-script: "Anek Bangla", sans-serif;
 }
 
 /* Bright theme: white/near-white surfaces with a vivid navy brand sidebar
