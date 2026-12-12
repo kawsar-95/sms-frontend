@@ -167,6 +167,7 @@ export function ExpensesTab() {
         </div>
         <DataTable
           headers={["DATE", "CATEGORY", "AMOUNT", "NOTE", ""]}
+          numeric={[2]}
           widths="1fr 1.2fr 1fr 1.6fr .8fr"
         >
           {expenses.isLoading && <EmptyRow colSpan={5}>Loading…</EmptyRow>}

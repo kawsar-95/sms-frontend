@@ -49,7 +49,7 @@
    had unscoped `input/select/textarea/table` rules that would otherwise
    bleed onto the public site's own markup. */
 :root {
-  --radius: .48rem;
+  --radius: .5rem;
   --background: oklch(0.97 0.007 95);
   --foreground: oklch(0.22 0.035 265);
   --card: oklch(1 0 0);

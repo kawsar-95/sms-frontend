@@ -205,6 +205,7 @@ export function FinanceReportTab() {
         </div>
         <DataTable
           headers={["STUDENT", "CLASS", "TOTAL DUE", "PAID", "REMAINING"]}
+          numeric={[2, 3, 4]}
           widths="1.4fr 1fr 1fr 1fr 1fr"
         >
           {dues.isLoading && <EmptyRow colSpan={5}>Loading…</EmptyRow>}
@@ -218,7 +219,7 @@ export function FinanceReportTab() {
               <td className="mono">{money(r.totalDue)}</td>
               <td className="mono muted-cell">{money(r.totalPaid)}</td>
               <td className="mono strong">
-                <Badge tone="red">{money(r.totalRemaining)}</Badge>
+                <span className="due-amount">{money(r.totalRemaining)}</span>
               </td>
             </tr>
           ))}

@@ -230,19 +230,19 @@ function SalaryDetailDialog({ id, onClose }: { id: number; onClose: () => void }
             </div>
             <div className="two-fields" style={{ fontSize: 13, rowGap: 14 }}>
               <div>
-                <span className="muted-cell" style={{ fontSize: 11, display: "block" }}>
+                <span className="muted-cell" style={{ fontSize: 12, display: "block" }}>
                   Monthly salary
                 </span>
                 <strong>{money(d.amountDue)}</strong>
               </div>
               <div>
-                <span className="muted-cell" style={{ fontSize: 11, display: "block" }}>
+                <span className="muted-cell" style={{ fontSize: 12, display: "block" }}>
                   Paid amount
                 </span>
                 <strong style={{ color: "var(--green)" }}>{money(d.paid)}</strong>
               </div>
               <div>
-                <span className="muted-cell" style={{ fontSize: 11, display: "block" }}>
+                <span className="muted-cell" style={{ fontSize: 12, display: "block" }}>
                   Remaining due
                 </span>
                 <strong style={{ color: d.remaining > 0 ? "var(--red)" : undefined }}>
@@ -250,7 +250,7 @@ function SalaryDetailDialog({ id, onClose }: { id: number; onClose: () => void }
                 </strong>
               </div>
               <div>
-                <span className="muted-cell" style={{ fontSize: 11, display: "block" }}>
+                <span className="muted-cell" style={{ fontSize: 12, display: "block" }}>
                   Salary month
                 </span>
                 <strong>
@@ -283,7 +283,7 @@ function SalaryDetailDialog({ id, onClose }: { id: number; onClose: () => void }
                   >
                     <div>
                       <strong className="mono">{money(p.amount)}</strong>
-                      <p className="muted-cell" style={{ margin: "2px 0 0", fontSize: 11 }}>
+                      <p className="muted-cell" style={{ margin: "2px 0 0", fontSize: 12 }}>
                         {p.paidAt} · {methodLabel[p.method]}
                       </p>
                     </div>

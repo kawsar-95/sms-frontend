@@ -33,15 +33,18 @@ export function DataTable({
   children,
   widths,
   className = "",
+  numeric,
 }: {
   headers: string[];
   children: ReactNode;
   widths?: string;
   className?: string;
+  /** 0-based column indexes holding numbers/money: right-aligned with tabular figures. */
+  numeric?: number[];
 }) {
   return (
     <div className="table-scroll">
-      <table className={className} style={{ gridTemplateColumns: widths }}>
+      <table className={className} data-num={numeric?.map((i) => i + 1).join(" ")} style={{ gridTemplateColumns: widths }}>
         <thead>
           <tr>
             {headers.map((header) => (

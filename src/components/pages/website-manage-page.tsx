@@ -353,7 +353,7 @@ function InstitutionsTab() {
     <Panel>
       <div className="panel-title">
         <h2>Institutions</h2>
-        <Button size="sm" onClick={() => setEditing("new")}>
+        <Button onClick={() => setEditing("new")}>
           <Plus size={14} />
           Add institution
         </Button>
@@ -477,7 +477,7 @@ function HeroTab() {
                 <Trash2 size={14} />
               </Button>
               <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 6 }}>
-                <span className="muted-cell" style={{ fontSize: 11 }}>
+                <span className="muted-cell" style={{ fontSize: 12 }}>
                   Order
                 </span>
                 <input
