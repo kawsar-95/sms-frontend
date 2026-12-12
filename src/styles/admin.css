@@ -533,3 +533,9 @@ td.row-actions button:not(:has(svg:only-child)) { width: auto; }
    row rules. */
 td { padding-top: 8px; padding-bottom: 8px; }
 .badge-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+
+/* Dialog forms: tighter vertical rhythm; paired fields share a row. */
+.student-form { gap: 14px; margin-top: 12px; }
+.two-fields.even { grid-template-columns: 1fr 1fr; align-items: end; }
+@media (max-width: 480px) { .two-fields.even { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .student-form [style*="repeat(3"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
