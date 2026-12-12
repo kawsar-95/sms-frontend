@@ -28,20 +28,40 @@ export function PageHeading({
   );
 }
 
+/** Turns a CSS-grid style "1.4fr 1fr .6fr" list into column percentages for a <colgroup>. */
+function fractionsToPercents(widths?: string): string[] | undefined {
+  if (!widths) return undefined;
+  const parts = widths.trim().split(/\s+/).map((w) => parseFloat(w));
+  if (parts.some((n) => !Number.isFinite(n) || n <= 0)) return undefined;
+  const total = parts.reduce((a, b) => a + b, 0);
+  return parts.map((n) => `${((n / total) * 100).toFixed(2)}%`);
+}
+
 export function DataTable({
   headers,
   children,
   widths,
   className = "",
+  numeric,
 }: {
   headers: string[];
   children: ReactNode;
   widths?: string;
   className?: string;
+  /** 0-based column indexes holding numbers/money: right-aligned with tabular figures. */
+  numeric?: number[];
 }) {
+  const colWidths = fractionsToPercents(widths);
   return (
     <div className="table-scroll">
-      <table className={className} style={{ gridTemplateColumns: widths }}>
+      <table className={className} data-num={numeric?.map((i) => i + 1).join(" ")}>
+        {colWidths && (
+          <colgroup>
+            {colWidths.map((w, i) => (
+              <col key={i} style={{ width: w }} />
+            ))}
+          </colgroup>
+        )}
         <thead>
           <tr>
             {headers.map((header) => (

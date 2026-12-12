@@ -78,10 +78,15 @@ export interface TeacherSalaryDto {
 export interface ExpenseDto {
   id: number;
   category: string;
+  /** Total billed. Always set on the client: older backends send `amount`, newer ones `amountDue`. */
   amount: number;
+  /** Only present on backends that track expense payments. */
+  amountDue?: number;
+  paid?: number;
+  remaining?: number;
   date: string;
   note: string | null;
-  status: "active" | "voided";
+  status: string;
   createdAt: string;
 }
 
@@ -268,7 +273,12 @@ export const fetchExpenses = (filters: {
 }) => {
   const qs = new URLSearchParams();
   Object.entries(filters).forEach(([k, v]) => v && qs.set(k, v));
-  return apiGet<ExpenseDto[]>(`/finance/expenses?${qs.toString()}`);
+  // The expenses list changed shape (`amount` -> `amountDue`/`paid`/`remaining`).
+  // Normalise here so a frontend and backend on different versions never
+  // disagree about the total — reading a missing `amount` used to crash the tab.
+  return apiGet<ExpenseDto[]>(`/finance/expenses?${qs.toString()}`).then((rows) =>
+    rows.map((row) => ({ ...row, amount: row.amount ?? row.amountDue ?? 0 })),
+  );
 };
 
 export const createExpense = (input: {

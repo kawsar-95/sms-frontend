@@ -253,7 +253,7 @@ function TeacherFormDialog({
 
   return (
     <Dialog open={teacher !== null} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent style={{ maxWidth: 560 }}>
         <DialogHeader>
           <DialogTitle>{isEdit ? "Edit teacher" : "Add teacher"}</DialogTitle>
         </DialogHeader>
@@ -264,9 +264,11 @@ function TeacherFormDialog({
             save.mutate();
           }}
         >
-          <label>
-            Photo <span className="muted-cell">(optional)</span>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 4 }}>
+          <label style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+            <span>
+              Photo <span className="muted-cell">(optional)</span>
+            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               {isEdit && teacher ? (
                 <TeacherAvatar name={teacher.name} photoUrl={teacher.photoUrl} />
               ) : pendingPhotoPreview ? (
@@ -313,27 +315,29 @@ function TeacherFormDialog({
               </Button>
             </div>
           </label>
-          <label>
-            Name
-            <input
-              required
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
-          </label>
-          <label>
-            Monthly salary (৳) <span className="muted-cell">(optional)</span>
-            <input
-              type="number"
-              min={0}
-              value={form.salary}
-              onChange={(e) => setForm({ ...form, salary: e.target.value })}
-              placeholder="30000"
-            />
-          </label>
+          <div className="two-fields even">
+            <label>
+              Name
+              <input
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+            </label>
+            <label>
+              Monthly salary (৳)
+              <input
+                type="number"
+                min={0}
+                value={form.salary}
+                onChange={(e) => setForm({ ...form, salary: e.target.value })}
+                placeholder="Optional, e.g. 30000"
+              />
+            </label>
+          </div>
           <label>
             Classes &amp; subjects <span className="muted-cell">(optional)</span>
-            <div style={{ display: "grid", gap: 10, maxHeight: 180, overflowY: "auto", marginTop: 4 }}>
+            <div style={{ display: "grid", gap: 10, maxHeight: 132, overflowY: "auto" }}>
               {classSubjects.isLoading && <p className="muted-cell" style={{ fontSize: 12 }}>Loading…</p>}
               {!classSubjects.isLoading && classSubjectsByClass.length === 0 && (
                 <p className="muted-cell" style={{ fontSize: 12 }}>
@@ -345,7 +349,7 @@ function TeacherFormDialog({
                   <p style={{ margin: "0 0 4px", fontSize: 12, fontWeight: 600 }}>
                     {group.className}
                   </p>
-                  <div style={{ display: "grid", gap: 4 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 4 }}>
                     {group.subjects.map((cs) => (
                       <label
                         key={cs.id}
@@ -369,7 +373,7 @@ function TeacherFormDialog({
               ))}
             </div>
           </label>
-          <div className="two-fields">
+          <div className="two-fields even">
             <label>
               NID
               <input
@@ -387,23 +391,25 @@ function TeacherFormDialog({
               />
             </label>
           </div>
-          <label>
-            Joining date
-            <input
-              value={form.joiningDate}
-              onChange={(e) => setForm({ ...form, joiningDate: e.target.value })}
-              placeholder="2024-01-10"
-            />
-          </label>
-          <label style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <input
-              type="checkbox"
-              style={{ width: "auto" }}
-              checked={form.isActive}
-              onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-            />
-            Active (currently teaching)
-          </label>
+          <div className="two-fields even">
+            <label>
+              Joining date
+              <input
+                value={form.joiningDate}
+                onChange={(e) => setForm({ ...form, joiningDate: e.target.value })}
+                placeholder="2024-01-10"
+              />
+            </label>
+            <label style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <input
+                type="checkbox"
+                style={{ width: "auto" }}
+                checked={form.isActive}
+                onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
+              />
+              Active (currently teaching)
+            </label>
+          </div>
           {isEdit && !form.isActive && (
             <p className="muted-cell" style={{ fontSize: 12, margin: "-8px 0 0" }}>
               Marked inactive — stays on the roster with all existing records and salary
@@ -468,7 +474,7 @@ function GeneralTab() {
     <Panel>
       <div className="panel-title">
         <h2>Teachers</h2>
-        <Button size="sm" onClick={() => setEditing("new")}>
+        <Button onClick={() => setEditing("new")}>
           <Plus size={14} />
           Add teacher
         </Button>
@@ -501,6 +507,7 @@ function GeneralTab() {
       </div>
       <DataTable
         headers={["", "NAME", "SALARY", "CLASSES & SUBJECTS", "NID", "DOB", "JOINING DATE", "STATUS", "ACTIONS"]}
+        numeric={[2]}
         widths=".7fr 1.3fr 1fr 1.4fr 1.1fr 1fr 1.1fr .8fr .8fr"
       >
         {teachers.isLoading && <EmptyRow colSpan={9}>Loading teachers…</EmptyRow>}

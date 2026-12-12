@@ -571,7 +571,7 @@ function ClassCard({
         ))}
       </p>
       <div style={{ marginTop: 10 }}>
-        <span className="muted-cell" style={{ fontSize: 11 }}>
+        <span className="muted-cell" style={{ fontSize: 12 }}>
           Subjects
         </span>
         <p style={{ margin: "6px 0 0" }}>

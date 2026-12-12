@@ -17,8 +17,14 @@ import { createExpense, fetchExpenses, voidExpense } from "@/lib/finance-api";
 import { ApiError } from "@/lib/api";
 import { localDateString } from "@/lib/utils";
 
-function money(n: number) {
-  return `৳${n.toLocaleString("en-BD")}`;
+// Newer backends return the date as an ISO timestamp (midnight local time in UTC,
+// e.g. "2026-12-08T18:00:00.000Z"); older ones return "yyyy-MM-dd".
+function shortDate(value: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : format(new Date(value), "yyyy-MM-dd");
+}
+
+function money(n: number | null | undefined) {
+  return `৳${(n ?? 0).toLocaleString("en-BD")}`;
 }
 
 function AddExpenseDialog() {
@@ -167,6 +173,7 @@ export function ExpensesTab() {
         </div>
         <DataTable
           headers={["DATE", "CATEGORY", "AMOUNT", "NOTE", ""]}
+          numeric={[2]}
           widths="1fr 1.2fr 1fr 1.6fr .8fr"
         >
           {expenses.isLoading && <EmptyRow colSpan={5}>Loading…</EmptyRow>}
@@ -175,7 +182,7 @@ export function ExpensesTab() {
           )}
           {expenses.data?.map((e) => (
             <tr key={e.id}>
-              <td className="mono">{e.date}</td>
+              <td className="mono">{shortDate(e.date)}</td>
               <td>{e.category}</td>
               <td className="mono">{money(e.amount)}</td>
               <td className="muted-cell">{e.note ?? "—"}</td>

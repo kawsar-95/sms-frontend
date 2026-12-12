@@ -242,7 +242,7 @@ export function NoticesPage() {
                   )}
                 </td>
                 <td>
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <div className="badge-stack">
                     {notice.publishedAt ? (
                       <Badge tone="green">Published</Badge>
                     ) : (

@@ -32,7 +32,7 @@
   background: var(--background);
   color: var(--foreground);
   font-size: 14px;
-  font-family: Arial, "Helvetica Neue", sans-serif;
+  font-family: var(--font-sans);
 }
 
 .school-site html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
