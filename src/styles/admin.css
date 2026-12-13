@@ -87,6 +87,8 @@
 .activity-list { margin: 0; padding: 10px 14px 14px; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; max-height: 320px; overflow-y: auto; }
 .activity-list li { display: flex; align-items: center; gap: 12px; padding: 9px 4px; border-bottom: 1px solid var(--border); }
 .activity-list li:last-child { border-bottom: 0; }
+.activity-list-clickable { cursor: pointer; }
+.activity-list-clickable:hover { background: var(--row-active); }
 .activity-list li > div { flex: 1; min-width: 0; }
 .activity-list li strong { display: block; font-size: 12px; font-weight: 600; color: var(--foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .activity-list li small { display: block; margin-top: 2px; color: var(--muted-foreground); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -163,19 +165,256 @@
   .receipt-cut-line span { background: #fff; }
 }
 
-/* Exam Fee admit card: same fillable-form fields as the receipt, plus a
-   photo box (top-right, like a real admit card) and signature lines
-   instead of a cut line. */
-.admit-card { position: relative; border: 1px solid var(--foreground); border-radius: 4px; padding: 16px 20px 20px; color: var(--foreground); }
-.admit-card-photo { position: absolute; top: 16px; right: 20px; width: 70px; height: 86px; border: 1px solid var(--muted-foreground); border-radius: 4px; display: grid; place-items: center; overflow: hidden; color: var(--muted-foreground); font-size: 11px; background: var(--panel); }
-.admit-card-photo img { width: 100%; height: 100%; object-fit: cover; }
-.admit-card-declaration { font-size: 12px; line-height: 1.5; margin: 16px 0 0; }
-.admit-card-signatures { display: flex; justify-content: space-between; margin-top: 40px; font-size: 11px; text-align: center; }
-.admit-card-signature-line { width: 110px; border-top: 1px solid var(--foreground); margin-bottom: 6px; }
+/* Student fee receipt redesign: branded card (logo header, pill title,
+   info bar, bordered totals table, a wax-seal-style status stamp) matching
+   a reference sample — on top of .receipt-copy's base box, overridden via
+   this compound class so specificity wins regardless of source order. */
+.receipt-copy.receipt-fee-card {
+  --rf-navy: #16285c;
+  position: relative;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  color: var(--foreground);
+  box-shadow: 0 2px 10px color-mix(in oklab, var(--foreground) 8%, transparent);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+/* Full-color logo watermark, low opacity — same technique as
+   .admit-card::before. A pseudo-element so it never captures clicks; every
+   direct child is lifted above it via z-index. */
+.receipt-fee-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/logo.jpeg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 48%;
+  opacity: 0.1;
+}
+.receipt-fee-card > * { position: relative; z-index: 1; }
+.receipt-fee-card .receipt-copy-tag {
+  top: 16px;
+  right: 0;
+  padding: 7px 16px;
+  border-radius: 8px 0 0 8px;
+  background: var(--rf-navy);
+  color: #fff;
+  font-size: 10.5px;
+}
+.rf-header { display: flex; align-items: center; gap: 14px; padding: 20px 24px 10px; }
+.rf-logo { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; flex: none; }
+.rf-header-text h2 { margin: 0; font: 700 19px var(--font-serif); color: var(--rf-navy); }
+.rf-header-text p { margin: 3px 0 0; font-size: 11.5px; font-weight: 600; color: var(--rf-navy); }
+.rf-title-row { display: flex; align-items: center; gap: 10px; padding: 2px 24px 14px; }
+.rf-title-line { flex: 1; height: 1px; background: var(--border); }
+.rf-title-pill { flex: none; padding: 7px 22px; border-radius: 999px; background: var(--rf-navy); color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+/* The name gets its own full-width line — a long one (F-20) wraps onto a
+   second line here instead of being cut off mid-word in the cramped info
+   bar, which only has room for short fixed-format values (roll, dates). */
+.rf-name-row { display: flex; align-items: center; gap: 7px; margin: 0 24px 10px; padding: 8px 14px; border-radius: 10px; background: color-mix(in oklab, var(--rf-navy) 7%, var(--panel)); }
+.rf-name-row svg { flex: none; color: var(--rf-navy); }
+.rf-name-row span { display: block; font-size: 10px; color: var(--muted-foreground); }
+.rf-name-row strong { display: block; font-size: 13px; overflow-wrap: break-word; }
+.rf-info-bar { display: flex; margin: 0 24px 16px; padding: 10px 6px; border-radius: 12px; background: color-mix(in oklab, var(--rf-navy) 7%, var(--panel)); }
+.rf-info-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 0 10px; border-right: 1px solid var(--border); }
+.rf-info-item:last-child { border-right: 0; }
+.rf-info-item svg { flex: none; color: var(--rf-navy); }
+.rf-info-item > div { min-width: 0; }
+.rf-info-item span { display: block; font-size: 10px; color: var(--muted-foreground); }
+.rf-info-item strong { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rf-body { display: flex; gap: 14px; padding: 0 24px 4px; align-items: flex-start; }
+.rf-table { flex: 1; min-width: 0; border-collapse: collapse; font-size: 13px; }
+.rf-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+.rf-table td:first-child { color: var(--muted-foreground); font-weight: 600; width: 50%; }
+.rf-table td:last-child { font-weight: 700; text-align: right; }
+.rf-table tr:last-child td { border-bottom: 0; }
+.rf-row-highlight td { background: color-mix(in oklab, var(--green) 16%, var(--panel)); color: var(--green); }
+.rf-row-highlight td:first-child { border-radius: 8px 0 0 8px; }
+.rf-row-highlight td:last-child { border-radius: 0 8px 8px 0; font-size: 14px; }
+.rf-row-highlight-blue td { background: color-mix(in oklab, var(--blue) 16%, var(--panel)); color: var(--blue); }
+.rf-row-highlight-blue td:first-child { border-radius: 8px 0 0 8px; }
+.rf-row-highlight-blue td:last-child { border-radius: 0 8px 8px 0; font-size: 14px; }
+.rf-stamp-col { flex: none; width: 108px; display: flex; align-items: center; justify-content: center; padding-top: 10px; }
+.rf-stamp { width: 100px; height: 100px; border-radius: 50%; transform: rotate(-12deg); display: flex; align-items: center; justify-content: center; }
+.rf-stamp-ring { width: 100%; height: 100%; border-radius: 50%; border: 3px double currentColor; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.rf-stamp-stars { font-size: 7px; letter-spacing: 3px; }
+.rf-stamp strong { font: 800 15px var(--font-serif); text-transform: uppercase; letter-spacing: .03em; }
+.rf-stamp-green { color: var(--green); }
+.rf-stamp-amber { color: var(--orange); }
+.rf-stamp-red { color: var(--red); }
+.rf-footer-row { display: flex; justify-content: space-between; align-items: flex-end; padding: 8px 24px 32px; gap: 16px; }
+.rf-received-by { display: flex; align-items: center; gap: 7px; }
+.rf-received-by svg { color: var(--rf-navy); flex: none; }
+.rf-received-by span { display: block; font-size: 10px; color: var(--muted-foreground); }
+.rf-received-by strong { display: block; font-size: 12.5px; }
+.rf-signature { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 150px; }
+.rf-signature-line { width: 100%; border-top: 1px solid var(--foreground); }
+.rf-signature span { font-size: 10px; color: var(--muted-foreground); }
+.rf-receipt-tag { position: absolute; left: 0; bottom: 0; margin: 0; padding: 7px 18px 7px 16px; border-radius: 0 10px 0 16px; background: var(--rf-navy); color: #fff; font-size: 10.5px; font-weight: 600; }
+
+/* Exam Fee admit card: ornate branded card (gold-bordered title pill,
+   corner ribbon, info rows with icons, a certify box, signatures + QR)
+   matching a reference sample. */
+.admit-card { --ac-navy: #16285c; --ac-gold: #c8a227; position: relative; }
+/* The card itself (header through footer) — about 70% of the printed
+   page; .ac-notes below it is the remaining ~30%. */
+.ac-main {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid var(--ac-navy);
+  border-radius: 20px;
+  padding: 18px 22px 20px;
+  color: var(--foreground);
+  box-shadow: 0 2px 10px color-mix(in oklab, var(--foreground) 8%, transparent);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+/* Full-color logo watermark behind everything — low opacity (not
+   grayscale) so it stays colorful rather than reading as a faded
+   photocopy stamp. A pseudo-element so it never captures clicks, and
+   every direct child is lifted above it via z-index. */
+.ac-main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/logo.jpeg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 68%;
+  opacity: 0.13;
+}
+.ac-main > * { position: relative; z-index: 1; }
+.ac-corner { position: absolute; top: 0; right: 0; width: 58%; height: auto; z-index: 0; pointer-events: none; }
+.ac-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.ac-header-text { max-width: 230px; }
+.ac-logo { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none; }
+.ac-header-text h2 { margin: 0; font: 700 18px var(--font-serif); color: var(--ac-navy); }
+.ac-header-text p { margin: 2px 0 0; font-size: 11px; color: var(--muted-foreground); }
+.ac-title-row { display: flex; align-items: center; gap: 10px; margin: 8px 0 10px; }
+.ac-gold-lines { flex: 1; height: 2px; background: var(--ac-gold); }
+.ac-title-pill { flex: none; padding: 9px 26px; border-radius: 999px; background: var(--ac-navy); border: 2px solid var(--ac-gold); color: #fff; font: 700 17px var(--font-serif); letter-spacing: .03em; text-transform: uppercase; }
+.ac-subtitle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.ac-navy-line { flex: 1; height: 1px; background: var(--ac-navy); }
+.ac-subtitle { flex: none; font: 700 13px var(--font-serif); color: var(--ac-navy); white-space: nowrap; }
+.ac-body { display: flex; gap: 14px; margin-bottom: 16px; }
+.ac-photo { flex: none; width: 92px; height: 112px; border: 1.5px solid var(--ac-navy); border-radius: 6px; display: grid; place-items: center; overflow: hidden; color: var(--muted-foreground); font-size: 11px; background: var(--panel); }
+.ac-photo img { width: 100%; height: 100%; object-fit: cover; }
+.ac-info { flex: 1; min-width: 0; border-radius: 10px; background: color-mix(in oklab, var(--ac-navy) 6%, var(--panel)); padding: 6px 12px; }
+.ac-info-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.ac-info-row:last-child { border-bottom: 0; }
+.ac-info-row > div { min-width: 0; display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+.ac-info-row span { color: var(--muted-foreground); }
+.ac-info-row strong { color: var(--foreground); }
+.ac-info-icon { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--ac-navy); color: #fff; }
+.ac-certify { position: relative; margin: 20px 0 16px; padding: 16px 16px 12px; border: 1px solid var(--ac-navy); border-radius: 10px; text-align: center; }
+.ac-certify-pill { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); padding: 6px 18px; border-radius: 999px; background: var(--ac-navy); color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.ac-certify p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.55; }
+.ac-sign-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ac-sign { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; text-align: center; color: var(--ac-navy); }
+.ac-scribble { width: 90px; height: auto; color: var(--ac-navy); }
+.ac-sign-line { width: 100px; border-top: 1px solid var(--foreground); margin-bottom: 4px; }
+.ac-sign span { color: var(--foreground); }
+.ac-qr { flex: none; width: 64px; height: 64px; border: 1px solid var(--border); border-radius: 4px; }
+.ac-footer { display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 999px; background: var(--ac-navy); color: #fff; font: italic 700 13px var(--font-serif); justify-content: center; }
+.ac-footer-line { flex: 1; height: 1px; background: var(--ac-gold); max-width: 60px; }
+/* The card's main design fills ~70% of the printed page; this strip below
+   it (the remaining ~30%) carries the standard admit-card instructions. */
+.ac-notes { margin-top: 16px; padding: 14px 18px; border: 1.5px dashed var(--ac-navy); border-radius: 10px; }
+.ac-notes-title { margin: 0 0 8px; font: 700 13px var(--font-serif); color: var(--ac-navy); }
+.ac-notes ol { margin: 0; padding-left: 18px; list-style: decimal; display: grid; gap: 6px; font-size: 12px; line-height: 1.4; color: var(--foreground); }
 @media print {
-  .admit-card { border-color: #000; }
-  .admit-card-photo { border-color: #000; }
-  .admit-card-signature-line { border-color: #000; }
+  .ac-main { border-color: #000; }
+}
+
+/* Progress report (semester marksheet) preview — a dashboard-style card
+   layout rather than the plain bordered-form look of the admit card/receipt,
+   per the reference design: colored summary cards, pill badges, a wide
+   subject table. */
+.progress-report { display: grid; gap: 18px; }
+/* School logo watermark on the table card — the one large, plain-white
+   area, so it reads clearly instead of being half-hidden behind the
+   colored info/stat cards. Full color (not grayscale), very low opacity,
+   same approach as the admit card. */
+.pr-table-card { position: relative; }
+.pr-table-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/logo.jpeg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 50%;
+  opacity: 0.08;
+  pointer-events: none;
+}
+.pr-table-card > * { position: relative; z-index: 1; }
+.pr-header { display: flex; align-items: flex-start; gap: 14px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+.pr-logo { width: 46px; height: 46px; border-radius: 999px; object-fit: cover; }
+.pr-header-text { flex: 1; min-width: 0; }
+.pr-header-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pr-header-title-row h2 { margin: 0; font-size: 19px; }
+.pr-header-text > p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted-foreground); }
+.pr-chip { flex-shrink: 0; border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); white-space: nowrap; }
+
+.pr-top-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
+.pr-section-label { margin: 0 0 10px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted-foreground); }
+.pr-info-card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: var(--panel); }
+.pr-info-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px 18px; }
+.pr-info-grid > div { display: grid; gap: 3px; }
+.pr-info-label { font-size: 11px; color: var(--muted-foreground); }
+.pr-info-grid strong { font-size: 13.5px; }
+.pr-pass { color: var(--green); }
+.pr-fail { color: var(--red); }
+
+.pr-stat-card { border-radius: 10px; padding: 16px; color: #fff; display: grid; align-content: start; gap: 4px; }
+.pr-stat-green { background: var(--chrome-dark, var(--green)); }
+.pr-stat-orange { background: var(--orange); }
+.pr-stat-top { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; opacity: .9; }
+.pr-stat-value { font-size: 30px; font-weight: 700; margin-top: 6px; }
+.pr-stat-value span { font-size: 14px; font-weight: 500; opacity: .8; margin-left: 4px; }
+.pr-stat-card > p { margin: 2px 0 0; font-size: 12px; opacity: .9; }
+
+.pr-table-card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: var(--panel); overflow-x: auto; }
+.pr-table-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.pr-legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pr-legend-label { font-size: 11px; color: var(--muted-foreground); font-weight: 600; }
+.pr-legend-chip { border: 1px solid var(--border); border-radius: 999px; padding: 3px 9px; font-size: 10.5px; color: var(--muted-foreground); white-space: nowrap; }
+.pr-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pr-table th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted-foreground); padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.pr-table td { padding: 10px; border-bottom: 1px solid var(--border); }
+.pr-total-cell { background: color-mix(in oklab, var(--green) 12%, var(--panel)); }
+.pr-muted { color: var(--muted-foreground); }
+.pr-total-row th, .pr-total-row td { border-bottom: none; border-top: 2px solid var(--border); background: var(--background); }
+.pr-total-label { font-size: 12px; color: var(--muted-foreground); text-align: right; white-space: nowrap; }
+
+.pr-signatures { display: flex; justify-content: space-between; gap: 20px; margin-top: 10px; }
+.pr-sig { flex: 1; text-align: center; font-size: 12px; color: var(--muted-foreground); }
+.pr-sig-line { border-top: 1px solid var(--foreground); margin-bottom: 6px; }
+.pr-footer { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-foreground); padding-top: 12px; border-top: 1px solid var(--border); }
+.pr-footer strong { color: var(--foreground); }
+.pr-status-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--green); }
+@media (max-width: 720px) {
+  .pr-top-grid { grid-template-columns: 1fr; }
+  .pr-info-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* A receipt/salary-receipt/admit-card dialog's content (both copies
+   stacked) can be taller than a laptop viewport (1366x768 and smaller) —
+   without this, the Close/Download/Print row renders below the fold with
+   no way to scroll down and reach it. */
+.print-dialog { max-height: calc(100vh - 32px); overflow-y: auto; }
+.print-dialog .drawer-actions {
+  position: sticky;
+  bottom: -24px;
+  padding-bottom: 24px;
+  /* F-19: the receipt's own children are z-index: 1, so without a higher
+     value they painted over this row as the content scrolled under it. */
+  z-index: 10;
+  background: var(--background);
+  padding-top: 8px;
 }
 
 /* Printable dialogs (marksheet, fee receipt): only .print-area renders,
@@ -183,6 +422,14 @@
    suppressed by the blanket visibility:hidden below. */
 @media print {
   body * { visibility: hidden; }
+  /* A page's own PrintableSheet (e.g. the Student Fees list) stays mounted
+     — just hidden on-screen — even while a receipt/admit-card dialog is
+     open on top of it. Without this, printing the dialog also reveals that
+     background sheet's .print-area, producing an extra page. */
+  body:has(.print-dialog) .print-only { display: none !important; }
+  /* F-01: with a print dialog open, the page behind it is hidden but still
+     takes up layout — pushing the receipt onto blank trailing pages. */
+  body:has(.print-dialog) .school-shell { display: none !important; }
   .print-area, .print-area * { visibility: visible; }
   /* Pulls a print-area out of normal page flow so it prints at the top of
      the page instead of leaving blank space where the (still visibility:
@@ -190,9 +437,21 @@
      in-page print-area; .print-dialog below additionally resets a Dialog's
      own fixed-position/centering chrome for the same purpose. */
   .print-area { position: absolute; top: 0; left: 0; width: 100%; }
+  /* F-13: everything else in the page is only visibility:hidden, so it still
+     lays out and adds blank trailing pages. Drop it from layout entirely —
+     except the print-area itself and the ancestors that contain it. */
+  .school-shell :not(.print-area):not(.print-area *):not(:has(.print-area)) { display: none !important; }
   .print-dialog {
     position: static !important;
-    transform: none !important;
+    animation: none !important;
+    /* Tailwind v4 centres the dialog with the `translate` property
+       (var(--tw-translate-*)), which `transform: none` doesn't clear. Any
+       translate/transform also makes the dialog the containing block for
+       an absolutely-positioned .print-area, shoving the receipt off-page
+       (F-01) — so zero the variables rather than write transform/translate,
+       which the CSS minifier rewrites into a non-none translate3d(). */
+    --tw-translate-x: 0px !important;
+    --tw-translate-y: 0px !important;
     inset: auto !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -200,6 +459,15 @@
     border: none !important;
     padding: 0 !important;
   }
+  .print-dialog .print-area { position: static; }
+  .print-dialog .drawer-actions { display: none; }
+  /* Radix locks body scroll (overflow: hidden) and the dialog scrolls
+     inside max-height — either one clips the print to the first page. */
+  body { overflow: visible !important; }
+  .print-dialog { max-height: none !important; overflow: visible !important; }
+  /* Two receipt copies are ~1320px tall — more than an A4 page's printable
+     height — so they're scaled to land on one sheet (F-01). */
+  .print-dialog .print-area:has(.receipt-fee-card) { zoom: 0.75; }
 }
 .print-only { display: none; }
 @media print {
@@ -257,6 +525,7 @@ td { height: 45px; padding: 0 17px; white-space: nowrap; color: var(--foreground
 .editable-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .editable-row input[type="text"] { flex: 1; }
 .editable-row .fullmarks-input { flex: 0 0 72px; }
+.editable-row .component-marks-input { flex: 0 0 52px; }
 .editable-row-label { color: var(--muted-foreground); font-size: 12px; font-weight: 500; margin-bottom: 7px; }
 .filters { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; padding: 16px; margin-bottom: 16px; }
 /* justify-content: flex-end pins the actual input/select to the bottom of

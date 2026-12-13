@@ -40,6 +40,7 @@ import {
   bulkApplyStudentFee,
   createStudentFee,
   deleteStudentFee,
+  fetchExamsForBilling,
   fetchFeeTypes,
   fetchStudentFee,
   fetchStudentFees,
@@ -66,6 +67,18 @@ function money(n: number) {
   return `৳${n.toLocaleString("en-BD")}`;
 }
 
+// What identifies this specific bill: the real exam name for an Exam Fee
+// bill, the month/year for a recurring fee, or nothing for a one-time fee.
+// An Exam Fee bill with no exam linked (billed before the Exam field
+// existed) still carries a leftover period value in the DB — showing that
+// here would look like a real exam name, so it's called out instead.
+function billName(f: StudentFeeDto): string {
+  if (f.examName) return f.examName;
+  if (f.feeTypeName.trim().toLowerCase() === "exam fee") return "No exam linked";
+  if (f.periodMonth) return `${MONTHS[f.periodMonth - 1]} ${f.periodYear}`;
+  return "—";
+}
+
 const statusTone: Record<FeeStatus, string> = { PAID: "green", PARTIAL: "amber", UNPAID: "red" };
 
 function BillFeeDialog() {
@@ -78,6 +91,7 @@ function BillFeeDialog() {
   const [amount, setAmount] = useState("");
   const [periodMonth, setPeriodMonth] = useState("");
   const [periodYear, setPeriodYear] = useState("");
+  const [examId, setExamId] = useState("");
 
   const classes = useQuery({ queryKey: ["classes"], queryFn: fetchClasses });
   const feeTypes = useQuery({ queryKey: ["fee-types"], queryFn: fetchFeeTypes });
@@ -85,6 +99,14 @@ function BillFeeDialog() {
     queryKey: ["students", classId],
     queryFn: () => fetchStudents({ classId: parseInt(classId, 10) }),
     enabled: mode === "student" && !!classId,
+  });
+  const isExamFee =
+    feeTypes.data?.find((f) => String(f.id) === feeTypeId)?.name.trim().toLowerCase() ===
+    "exam fee";
+  const exams = useQuery({
+    queryKey: ["exams-for-billing", classId],
+    queryFn: () => fetchExamsForBilling(parseInt(classId, 10)),
+    enabled: isExamFee && !!classId,
   });
 
   const reset = () => {
@@ -94,6 +116,7 @@ function BillFeeDialog() {
     setAmount("");
     setPeriodMonth("");
     setPeriodYear("");
+    setExamId("");
   };
 
   const mutation = useMutation({
@@ -101,6 +124,7 @@ function BillFeeDialog() {
       const period = {
         periodMonth: periodMonth ? parseInt(periodMonth, 10) : undefined,
         periodYear: periodYear ? parseInt(periodYear, 10) : undefined,
+        examId: isExamFee && examId ? parseInt(examId, 10) : undefined,
       };
       if (mode === "class") {
         return bulkApplyStudentFee({
@@ -146,6 +170,10 @@ function BillFeeDialog() {
           className="student-form"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
+            if (isExamFee && !examId) {
+              toast.error("Select which exam this exam fee is for");
+              return;
+            }
             mutation.mutate();
           }}
         >
@@ -167,7 +195,14 @@ function BillFeeDialog() {
           </div>
           <label>
             Class
-            <select required value={classId} onChange={(e) => setClassId(e.target.value)}>
+            <select
+              required
+              value={classId}
+              onChange={(e) => {
+                setClassId(e.target.value);
+                setExamId("");
+              }}
+            >
               <option value="" disabled>
                 Select class
               </option>
@@ -196,7 +231,14 @@ function BillFeeDialog() {
           <div className="two-fields">
             <label>
               Fee type
-              <select required value={feeTypeId} onChange={(e) => setFeeTypeId(e.target.value)}>
+              <select
+                required
+                value={feeTypeId}
+                onChange={(e) => {
+                  setFeeTypeId(e.target.value);
+                  setExamId("");
+                }}
+              >
                 <option value="" disabled>
                   Select fee type
                 </option>
@@ -218,6 +260,22 @@ function BillFeeDialog() {
               />
             </label>
           </div>
+          {isExamFee && (
+            <label>
+              Exam <span className="muted-cell">(required for Exam Fee)</span>
+              <select required value={examId} onChange={(e) => setExamId(e.target.value)}>
+                <option value="" disabled>
+                  {exams.isLoading ? "Loading exams…" : "Select exam"}
+                </option>
+                {exams.data?.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.name}
+                    {e.academicYear ? ` (${e.academicYear})` : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className="two-fields">
             <label>
               Period month <span className="muted-cell">(optional, for recurring)</span>
@@ -441,13 +499,30 @@ function StudentFeeDetailDialog({ id, onClose }: { id: number; onClose: () => vo
         receiptPaymentId &&
         (() => {
           const payment = detail.data.payments.find((p) => p.id === receiptPaymentId);
-          return payment ? (
+          if (!payment) return null;
+          // Reprinting an earlier instalment must show the balance as it
+          // stood right after *that* payment, not the bill's current
+          // (possibly since-paid-off) state — otherwise an old receipt
+          // claims "Remaining ৳0 / Paid" for a payment that left a balance.
+          const paidThroughThisPayment = detail.data.payments
+            .filter((p) => p.status === "active" && p.createdAt <= payment.createdAt)
+            .reduce((sum, p) => sum + p.amount, 0);
+          const remainingAtTime = detail.data.amountDue - paidThroughThisPayment;
+          const statusAtTime: FeeStatus =
+            remainingAtTime <= 0 ? "PAID" : paidThroughThisPayment > 0 ? "PARTIAL" : "UNPAID";
+          const feeAtTime: StudentFeeDto = {
+            ...detail.data,
+            paid: paidThroughThisPayment,
+            remaining: remainingAtTime,
+            status: statusAtTime,
+          };
+          return (
             <ReceiptDialog
               payment={payment}
-              fee={detail.data}
+              fee={feeAtTime}
               onClose={() => setReceiptPaymentId(null)}
             />
-          ) : null;
+          );
         })()}
     </Dialog>
   );
@@ -765,6 +840,15 @@ export function StudentFeesTab() {
       if (newStatus !== fee.status) setPartialPayFee(fee);
       return;
     }
+    // Setting UNPAID voids every active payment on this bill — the same
+    // destructive action as the row's own "Void" button, which already
+    // asks for a reason. This shortcut skipped that question entirely.
+    if (newStatus === "UNPAID" && fee.status !== "UNPAID") {
+      const confirmed = window.confirm(
+        `Set ${fee.studentName}'s ${fee.feeTypeName} bill to Unpaid? This voids ৳${fee.paid.toLocaleString("en-BD")} in recorded payment(s) — it cannot be undone.`,
+      );
+      if (!confirmed) return;
+    }
     setFeeStatus.mutate({ fee, newStatus });
   };
 
@@ -847,7 +931,7 @@ export function StudentFeesTab() {
         toast.error("No active payment found for this fee");
         return;
       }
-      downloadReceiptPdf(latest, detail, profile.phone);
+      await downloadReceiptPdf(latest, detail, profile.phone);
     } catch (error) {
       toast.error(error instanceof ApiError ? error.message : "Couldn't generate the receipt");
     }
@@ -869,7 +953,7 @@ export function StudentFeesTab() {
     { header: "Student", key: "student" },
     { header: "Class / Section", key: "classSection" },
     { header: "Fee type", key: "feeType" },
-    { header: "Period", key: "period" },
+    { header: "Name", key: "period" },
     { header: "Billed", key: "billed", type: "currency" as const },
     { header: "Paid", key: "paid", type: "currency" as const },
     { header: "Remaining", key: "remaining", type: "currency" as const },
@@ -879,7 +963,7 @@ export function StudentFeesTab() {
     student: `${f.studentName} (${f.studentCode})`,
     classSection: `${f.className} · ${f.sectionName}`,
     feeType: f.feeTypeName,
-    period: f.periodMonth ? `${f.periodMonth}/${f.periodYear}` : "—",
+    period: billName(f),
     billed: f.amountDue,
     paid: f.paid,
     remaining: f.remaining,
@@ -1100,7 +1184,7 @@ export function StudentFeesTab() {
             "STUDENT",
             "CLASS / SECTION",
             "FEE TYPE",
-            "PERIOD",
+            "NAME",
             "BILLED",
             "PAID",
             "REMAINING",
@@ -1126,9 +1210,7 @@ export function StudentFeesTab() {
                 {f.className} · {f.sectionName}
               </td>
               <td>{f.feeTypeName}</td>
-              <td className="mono muted-cell">
-                {f.periodMonth ? `${f.periodMonth}/${f.periodYear}` : "—"}
-              </td>
+              <td className="mono muted-cell">{billName(f)}</td>
               <td className="mono">{money(f.amountDue)}</td>
               <td className="mono">{money(f.paid)}</td>
               <td className="mono strong">{money(f.remaining)}</td>
@@ -1161,8 +1243,15 @@ export function StudentFeesTab() {
                     </DropdownMenuItem>
                     {f.feeTypeName.trim().toLowerCase() === "exam fee" && (
                       <DropdownMenuItem
-                        disabled={f.status !== "PAID"}
+                        disabled={f.status !== "PAID" || !f.examId || !f.examIssuesAdmitCard}
                         onClick={() => openAdmitCard(f)}
+                        title={
+                          !f.examId
+                            ? "This fee has no exam linked — it predates the Exam field"
+                            : !f.examIssuesAdmitCard
+                              ? "This exam is set to not issue an admit card"
+                              : undefined
+                        }
                       >
                         <IdCard size={14} />
                         Download Admit Card

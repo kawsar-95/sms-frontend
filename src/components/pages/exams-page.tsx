@@ -33,7 +33,8 @@ import {
 import { Badge, DataTable, EmptyRow, PageHeading, Panel } from "@/components/dashboard-ui";
 import { AddSubjectDialog } from "@/components/add-subject-dialog";
 import { StudentAvatar } from "@/components/student-avatar";
-import { StudentMarksheetDialog } from "@/components/student-marksheet-dialog";
+import { ProgressReportDialog } from "@/components/progress-report-dialog";
+import { DateInput } from "@/components/ui/date-input";
 import { fetchClasses, fetchSections } from "@/lib/academics-api";
 import { MONTHS, YEAR_OPTIONS } from "@/lib/month-year-options";
 import {
@@ -50,6 +51,7 @@ import {
   publishExam,
   retractResultsAnnouncement,
   updateExam,
+  type ExamComponent,
   type ExamDto,
   type ExamType,
   type MarkValidationError,
@@ -87,6 +89,10 @@ function CreateExamDialog() {
   const [month, setMonth] = useState("");
   const [year, setYear] = useState("");
   const [academicYear, setAcademicYear] = useState(CURRENT_YEAR);
+  const [component, setComponent] = useState<ExamComponent | "">("");
+  const [attendancePeriodFrom, setAttendancePeriodFrom] = useState("");
+  const [attendancePeriodTo, setAttendancePeriodTo] = useState("");
+  const [admitCardPromptExam, setAdmitCardPromptExam] = useState<ExamDto | null>(null);
 
   const sections = useQuery({
     queryKey: ["sections", classId],
@@ -103,9 +109,19 @@ function CreateExamDialog() {
         sectionId: sectionId ? parseInt(sectionId, 10) : undefined,
         examDate: combineExamDate(day, month, year),
         academicYear: academicYear || undefined,
+        component: component || undefined,
+        attendancePeriodFrom:
+          component === "semester_final" ? attendancePeriodFrom || undefined : undefined,
+        attendancePeriodTo:
+          component === "semester_final" ? attendancePeriodTo || undefined : undefined,
       }),
-    onSuccess: () => {
+    onSuccess: (exam) => {
       queryClient.invalidateQueries({ queryKey: ["exams"] });
+      // Finance's "Bill a fee" exam picker caches this separately (it's a
+      // different module/query key) — without this it keeps showing
+      // whatever exams existed when that dialog first mounted this session,
+      // silently hiding every exam created since.
+      queryClient.invalidateQueries({ queryKey: ["exams-for-billing"] });
       toast.success(`${name} created`);
       setOpen(false);
       setName("");
@@ -116,12 +132,29 @@ function CreateExamDialog() {
       setMonth("");
       setYear("");
       setAcademicYear(CURRENT_YEAR);
+      setComponent("");
+      setAttendancePeriodFrom("");
+      setAttendancePeriodTo("");
+      setAdmitCardPromptExam(exam);
     },
     onError: (error) =>
       toast.error(error instanceof ApiError ? error.message : "Couldn't create exam"),
   });
 
+  const setAdmitCard = useMutation({
+    mutationFn: (issuesAdmitCard: boolean) =>
+      updateExam(admitCardPromptExam!.id, { issuesAdmitCard }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["exams"] });
+      queryClient.invalidateQueries({ queryKey: ["exams-for-billing"] });
+      setAdmitCardPromptExam(null);
+    },
+    onError: (error) =>
+      toast.error(error instanceof ApiError ? error.message : "Couldn't save admit card setting"),
+  });
+
   return (
+    <>
     <Dialog open={open} onOpenChange={setOpen}>
       <Button onClick={() => setOpen(true)}>
         <Plus />
@@ -226,6 +259,36 @@ function CreateExamDialog() {
               />
             </label>
           </div>
+          <label>
+            Progress report component <span className="muted-cell">(optional)</span>
+            <select
+              value={component}
+              onChange={(e) => setComponent(e.target.value as ExamComponent | "")}
+            >
+              <option value="">Not part of a progress report</option>
+              <option value="ct1">CT1 (class test 1)</option>
+              <option value="ct2">CT2 (class test 2)</option>
+              <option value="semester_final">Semester Final</option>
+            </select>
+          </label>
+          {component === "semester_final" && (
+            <div className="two-fields">
+              <label>
+                Attendance period from
+                <DateInput
+                  value={attendancePeriodFrom}
+                  onChange={(e) => setAttendancePeriodFrom(e.target.value)}
+                />
+              </label>
+              <label>
+                Attendance period to
+                <DateInput
+                  value={attendancePeriodTo}
+                  onChange={(e) => setAttendancePeriodTo(e.target.value)}
+                />
+              </label>
+            </div>
+          )}
           <div className="drawer-actions">
             <DialogClose asChild>
               <Button type="button" variant="outline">
@@ -239,6 +302,31 @@ function CreateExamDialog() {
         </form>
       </DialogContent>
     </Dialog>
+    <Dialog open={!!admitCardPromptExam} onOpenChange={(v) => !v && setAdmitCardPromptExam(null)}>
+      <DialogContent style={{ maxWidth: 420 }}>
+        <DialogHeader>
+          <DialogTitle>Issue admit card for &quot;{admitCardPromptExam?.name}&quot;?</DialogTitle>
+        </DialogHeader>
+        <p className="muted-cell" style={{ fontSize: 13, margin: 0 }}>
+          Only exams marked yes can be linked to an Exam Fee bill for downloading an admit card —
+          not every exam (e.g. a class test) needs one.
+        </p>
+        <div className="drawer-actions">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={setAdmitCard.isPending}
+            onClick={() => setAdmitCard.mutate(false)}
+          >
+            No
+          </Button>
+          <Button type="button" disabled={setAdmitCard.isPending} onClick={() => setAdmitCard.mutate(true)}>
+            {setAdmitCard.isPending ? "Saving…" : "Yes"}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+    </>
   );
 }
 
@@ -259,6 +347,10 @@ function EditExamDialog({
   const [month, setMonth] = useState("");
   const [year, setYear] = useState("");
   const [academicYear, setAcademicYear] = useState("");
+  const [component, setComponent] = useState<ExamComponent | "">("");
+  const [attendancePeriodFrom, setAttendancePeriodFrom] = useState("");
+  const [attendancePeriodTo, setAttendancePeriodTo] = useState("");
+  const [issuesAdmitCard, setIssuesAdmitCard] = useState(false);
 
   const sections = useQuery({
     queryKey: ["sections", exam?.classId],
@@ -285,6 +377,10 @@ function EditExamDialog({
       setMonth(m);
       setYear(y);
       setAcademicYear(exam.academicYear ?? CURRENT_YEAR);
+      setComponent(exam.component ?? "");
+      setAttendancePeriodFrom(exam.attendancePeriodFrom ?? "");
+      setAttendancePeriodTo(exam.attendancePeriodTo ?? "");
+      setIssuesAdmitCard(exam.issuesAdmitCard);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exam?.id]);
@@ -298,10 +394,16 @@ function EditExamDialog({
         sectionId: sectionId ? parseInt(sectionId, 10) : null,
         examDate: combineExamDate(day, month, year),
         academicYear: academicYear || undefined,
+        component: component || null,
+        attendancePeriodFrom:
+          component === "semester_final" ? attendancePeriodFrom || null : null,
+        attendancePeriodTo: component === "semester_final" ? attendancePeriodTo || null : null,
+        issuesAdmitCard,
       });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["exams"] });
+      queryClient.invalidateQueries({ queryKey: ["exams-for-billing"] });
       toast.success("Exam updated");
       onOpenChange(false);
     },
@@ -390,6 +492,44 @@ function EditExamDialog({
                 />
               </label>
             </div>
+            <label>
+              Progress report component <span className="muted-cell">(optional)</span>
+              <select
+                value={component}
+                onChange={(e) => setComponent(e.target.value as ExamComponent | "")}
+              >
+                <option value="">Not part of a progress report</option>
+                <option value="ct1">CT1 (class test 1)</option>
+                <option value="ct2">CT2 (class test 2)</option>
+                <option value="semester_final">Semester Final</option>
+              </select>
+            </label>
+            {component === "semester_final" && (
+              <div className="two-fields">
+                <label>
+                  Attendance period from
+                  <DateInput
+                    value={attendancePeriodFrom}
+                    onChange={(e) => setAttendancePeriodFrom(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Attendance period to
+                  <DateInput
+                    value={attendancePeriodTo}
+                    onChange={(e) => setAttendancePeriodTo(e.target.value)}
+                  />
+                </label>
+              </div>
+            )}
+            <label style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <input
+                type="checkbox"
+                checked={issuesAdmitCard}
+                onChange={(e) => setIssuesAdmitCard(e.target.checked)}
+              />
+              Issues admit card
+            </label>
             <div className="drawer-actions">
               <DialogClose asChild>
                 <Button type="button" variant="outline">
@@ -422,6 +562,7 @@ function DeleteExamDialog({
     mutationFn: (examId: number) => deleteExam(examId),
     onSuccess: (_result, examId) => {
       queryClient.invalidateQueries({ queryKey: ["exams"] });
+      queryClient.invalidateQueries({ queryKey: ["exams-for-billing"] });
       toast.success("Exam deleted");
       onDeleted(examId);
       onOpenChange(false);
@@ -566,7 +707,11 @@ function MarksEntryGrid({
     },
     onSuccess: (res) => {
       setRowErrors({});
-      queryClient.invalidateQueries({ queryKey: ["marks-sheet", examId, subjectId, sectionId] });
+      // Must match the useQuery key exactly (effectiveSectionId, not the
+      // raw sectionId state) or this invalidation silently matches nothing
+      // — the cached sheet stays stale, so isDirty keeps comparing fresh
+      // values against pre-save data and never clears.
+      queryClient.invalidateQueries({ queryKey: ["marks-sheet", examId, subjectId, effectiveSectionId] });
       queryClient.invalidateQueries({ queryKey: ["exam-results", examId] });
       toast.success(`Saved ${res.saved} mark${res.saved === 1 ? "" : "s"}`);
     },
@@ -992,21 +1137,21 @@ export function ExamsPage() {
                     {r.hasGuardianEmail ? "Sent" : "Pending"}
                   </td>
                   <td>
-                    {selectedExam.academicYear ? (
-                      <StudentMarksheetDialog
+                    {selectedExam.component === "semester_final" && selectedExam.academicYear ? (
+                      <ProgressReportDialog
                         classId={selectedExam.classId}
                         studentId={r.studentId}
                         academicYear={selectedExam.academicYear}
                         trigger={
                           <Button size="sm" variant="outline">
-                            Marksheet
+                            Progress Report
                           </Button>
                         }
                       />
                     ) : (
                       <span
                         className="muted-cell"
-                        title="Set an academic year on this exam to view a marksheet"
+                        title="Only available for a Semester Final exam with an academic year set"
                       >
                         —
                       </span>

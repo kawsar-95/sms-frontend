@@ -51,7 +51,16 @@ export interface StudentFeeDto {
   periodMonth: number | null;
   periodYear: number | null;
   note: string | null;
+  examId: number | null;
+  examName: string | null;
+  examIssuesAdmitCard: boolean;
   createdAt: string;
+}
+
+export interface BillingExamDto {
+  id: number;
+  name: string;
+  academicYear: string | null;
 }
 
 export interface StudentFeeSummaryDto {
@@ -78,15 +87,12 @@ export interface TeacherSalaryDto {
 export interface ExpenseDto {
   id: number;
   category: string;
-  /** Total billed. Always set on the client: older backends send `amount`, newer ones `amountDue`. */
-  amount: number;
-  /** Only present on backends that track expense payments. */
-  amountDue?: number;
-  paid?: number;
-  remaining?: number;
+  amountDue: number;
+  paid: number;
+  remaining: number;
+  status: FeeStatus;
   date: string;
   note: string | null;
-  status: string;
   createdAt: string;
 }
 
@@ -98,6 +104,7 @@ export interface FinanceSummaryDto {
   profitLoss: number;
   totalDue: number;
   salaryPayable: number;
+  expensePayable: number;
 }
 
 export interface TrendPointDto {
@@ -124,6 +131,8 @@ function newIdempotencyKey() {
 // ---- fee types + class fees ----
 
 export const fetchFeeTypes = () => apiGet<FeeTypeDto[]>("/finance/fee-types");
+export const fetchExamsForBilling = (classId?: number | undefined) =>
+  apiGet<BillingExamDto[]>(`/finance/exams${classId ? `?classId=${classId}` : ""}`);
 export const createFeeType = (name: string) => apiPost<FeeTypeDto>("/finance/fee-types", { name });
 export const fetchClassFees = (classId: number) =>
   apiGet<ClassFeeDto[]>(`/finance/class-fees?classId=${classId}`);
@@ -161,6 +170,7 @@ export const createStudentFee = (input: {
   periodMonth?: number | undefined;
   periodYear?: number | undefined;
   note?: string | undefined;
+  examId?: number | undefined;
 }) => apiPost<StudentFeeDto>("/finance/student-fees", input);
 
 export const bulkApplyStudentFee = (input: {
@@ -170,6 +180,7 @@ export const bulkApplyStudentFee = (input: {
   periodMonth?: number | undefined;
   periodYear?: number | undefined;
   note?: string | undefined;
+  examId?: number | undefined;
 }) => apiPost<{ created: number; skipped: number }>("/finance/student-fees/bulk", input);
 
 export const createMultiStudentFee = (input: {
@@ -177,7 +188,7 @@ export const createMultiStudentFee = (input: {
   periodMonth?: number | undefined;
   periodYear?: number | undefined;
   note?: string | undefined;
-  fees: Array<{ name: string; amount: number }>;
+  fees: Array<{ name: string; amount: number; examId?: number | undefined }>;
 }) =>
   apiPost<{ created: Array<{ id: number; name: string; amount: number }>; skipped: string[] }>(
     "/finance/student-fees/multi",
@@ -273,12 +284,7 @@ export const fetchExpenses = (filters: {
 }) => {
   const qs = new URLSearchParams();
   Object.entries(filters).forEach(([k, v]) => v && qs.set(k, v));
-  // The expenses list changed shape (`amount` -> `amountDue`/`paid`/`remaining`).
-  // Normalise here so a frontend and backend on different versions never
-  // disagree about the total — reading a missing `amount` used to crash the tab.
-  return apiGet<ExpenseDto[]>(`/finance/expenses?${qs.toString()}`).then((rows) =>
-    rows.map((row) => ({ ...row, amount: row.amount ?? row.amountDue ?? 0 })),
-  );
+  return apiGet<ExpenseDto[]>(`/finance/expenses?${qs.toString()}`);
 };
 
 export const createExpense = (input: {
@@ -287,6 +293,21 @@ export const createExpense = (input: {
   date: string;
   note?: string | undefined;
 }) => apiPost<ExpenseDto>("/finance/expenses", input);
+
+export const fetchExpense = (id: number) =>
+  apiGet<ExpenseDto & { payments: PaymentDto[] }>(`/finance/expenses/${id}`);
+
+export const recordExpensePayment = (
+  expenseId: number,
+  input: { amount: number; method: PaymentMethod; paidAt: string; note?: string | undefined },
+) =>
+  apiPost<PaymentDto>(`/finance/expenses/${expenseId}/payments`, {
+    ...input,
+    idempotencyKey: newIdempotencyKey(),
+  });
+
+export const voidExpensePayment = (paymentId: number, reason: string) =>
+  apiPost<PaymentDto>(`/finance/expense-payments/${paymentId}/void`, { reason });
 
 export const voidExpense = (id: number, reason: string) =>
   apiPost<ExpenseDto>(`/finance/expenses/${id}/void`, { reason });
