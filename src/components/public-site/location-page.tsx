@@ -16,7 +16,7 @@ export function LocationPage() {
       <SiteHeader />
       <SubpageHero title="Campus &amp; Location" tagline="Find our main campus and the institutions that make up the school." />
 
-      <main className="school-container subpage-main">
+      <main id="main-content" tabIndex={-1} className="school-container subpage-main">
         <section className="subpage-section">
           <h2><Building2 size={19} />Main Campus</h2>
           <div className="location-grid">

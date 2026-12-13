@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, Mail, Phone, ShieldAlert, Trophy } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { BackToTop, SiteFooter, SiteHeader, SubpageHero } from "@/components/public-site/site-chrome";
 import { fetchPublicResultsAnnouncements, fetchPublicSite } from "@/lib/public-site-api";
 
@@ -19,16 +21,23 @@ export function ResultsPage() {
   const contactEmail = profile?.email || "info@aphs.edu.bd";
   const contactPhone = profile?.phone;
 
-  const announcements = [...(results.data ?? [])].sort((a, b) =>
+  const [classFilter, setClassFilter] = useState("");
+  const [shown, setShown] = useState(10);
+
+  const everything = [...(results.data ?? [])].sort((a, b) =>
     a.resultsAnnouncedAt < b.resultsAnnouncedAt ? 1 : -1,
   );
+  const classNames = Array.from(new Set(everything.map((exam) => exam.classEntity.name)));
+  const announcements = classFilter
+    ? everything.filter((exam) => exam.classEntity.name === classFilter)
+    : everything;
 
   return (
     <div className="school-site">
       <SiteHeader />
       <SubpageHero title="Exam Results" tagline="Published results are announced here as soon as they're finalized by the examination committee." />
 
-      <main className="school-container subpage-main">
+      <main id="main-content" tabIndex={-1} className="school-container subpage-main">
         <section className="subpage-card admission-contact-cta results-notice">
           <ShieldAlert size={22} className="results-notice-icon" />
           <div>
@@ -46,12 +55,31 @@ export function ResultsPage() {
         </section>
 
         <section className="subpage-section">
+          {classNames.length > 1 && (
+            <label className="results-filter">
+              Show results for
+              <select
+                value={classFilter}
+                onChange={(event) => {
+                  setClassFilter(event.target.value);
+                  setShown(10);
+                }}
+              >
+                <option value="">All classes</option>
+                {classNames.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className="subpage-card notices-page-list">
             {results.isLoading && <p className="empty-search">Loading results…</p>}
             {!results.isLoading && announcements.length === 0 && (
               <p className="empty-search">No results have been published yet. Please check back soon.</p>
             )}
-            {announcements.map((exam) => (
+            {announcements.slice(0, shown).map((exam) => (
               <div className="notice-row notice-row-full results-row" key={exam.id}>
                 <span className="notice-icon notice-icon-amber">
                   <Trophy size={17} />
@@ -73,6 +101,13 @@ export function ResultsPage() {
               </div>
             ))}
           </div>
+          {announcements.length > shown && (
+            <div className="show-more">
+              <Button type="button" variant="outline" onClick={() => setShown((n) => n + 10)}>
+                Show more ({announcements.length - shown} left)
+              </Button>
+            </div>
+          )}
         </section>
       </main>
 
