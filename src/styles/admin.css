@@ -808,3 +808,44 @@ td { padding-top: 8px; padding-bottom: 8px; }
 .two-fields.even { grid-template-columns: 1fr 1fr; align-items: end; }
 @media (max-width: 480px) { .two-fields.even { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .student-form [style*="repeat(3"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+
+/* Teacher Salary filters: search + two selects share one row; they wrap on narrow screens.
+   Selects are width:100% globally, which stacked each one on its own full-width line. */
+.salary-filters { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 12px; margin-bottom: 12px; }
+.salary-filters .search-input { flex: 1 1 240px; min-width: 0; }
+.salary-filters select { width: auto; flex: 0 1 180px; min-width: 140px; }
+
+/* Teacher Salary list: one compact line per teacher, columns aligned like a table. */
+.salary-head, .salary-row { display: grid; grid-template-columns: minmax(180px, 2.2fr) 1fr 1fr 1fr minmax(120px, 1.4fr) 120px 96px; align-items: center; column-gap: 16px; padding: 12px 16px; }
+.salary-head { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted-foreground); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding-top: 8px; padding-bottom: 8px; background: color-mix(in oklab, var(--foreground) 3%, transparent); }
+.salary-row { font-size: 13px; }
+.salary-head .num, .salary-row .num { text-align: right; font-variant-numeric: tabular-nums; }
+.salary-teacher { display: grid; gap: 2px; min-width: 0; }
+.salary-teacher span { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.salary-due { font-weight: 600; color: var(--red); }
+.salary-progress { display: flex; align-items: center; gap: 8px; }
+.salary-progress .progress-track { flex: 1; }
+.salary-progress small { width: 32px; text-align: right; font-size: 12px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.salary-row > button { justify-self: end; }
+@media (max-width: 900px) {
+  .salary-head { display: none; }
+  .salary-row { grid-template-columns: 1fr 1fr 1fr; row-gap: 8px; }
+  .salary-teacher, .salary-progress { grid-column: 1 / -1; }
+  .salary-row .num::before { content: attr(data-label) ": "; color: var(--muted-foreground); font-size: 12px; }
+  .salary-row .num { text-align: left; }
+  .salary-row > button { grid-column: 3; }
+}
+
+/* Table pager (same rules as the admin table-controls work). */
+.table-pager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 17px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 13px; }
+.table-pager-controls { display: flex; align-items: center; gap: 10px; }
+.table-pager-controls button { height: 32px; width: 32px; }
+.table-pager-size { flex-direction: row; align-items: center; gap: 8px; font-size: 13px; }
+.table-pager-size select { width: auto; height: 32px; padding: 0 8px; }
+
+/* Table pager (Finance Overview "Students with dues"). */
+.table-pager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 17px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 13px; }
+.table-pager-controls { display: flex; align-items: center; gap: 10px; }
+.table-pager-controls button { height: 32px; width: 32px; }
+.table-pager-size { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; }
+.table-pager-size select { width: auto; height: 32px; padding: 0 8px; }
