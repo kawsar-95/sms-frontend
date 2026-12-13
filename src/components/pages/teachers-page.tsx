@@ -10,7 +10,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Badge, DataTable, EmptyRow, PageHeading, Panel } from "@/components/dashboard-ui";
+import {
+  Badge,
+  DataTable,
+  EmptyRow,
+  PageHeading,
+  Panel,
+  TablePager,
+  usePagination,
+} from "@/components/dashboard-ui";
 import { ApiError } from "@/lib/api";
 import {
   createTeacher,
@@ -459,6 +467,7 @@ function GeneralTab() {
       return true;
     });
   }, [teachers.data, search, filterSubject, filterStatus]);
+  const pager = usePagination(filteredTeachers, 25);
 
   const remove = useMutation({
     mutationFn: (id: number) => deleteTeacher(id),
@@ -517,7 +526,7 @@ function GeneralTab() {
         {!teachers.isLoading && (teachers.data?.length ?? 0) > 0 && filteredTeachers.length === 0 && (
           <EmptyRow colSpan={9}>No teachers match your filters.</EmptyRow>
         )}
-        {filteredTeachers.map((t) => (
+        {pager.rows.map((t) => (
           <tr key={t.id}>
             <td>
               <TeacherAvatarCell teacher={t} />
@@ -546,6 +555,7 @@ function GeneralTab() {
           </tr>
         ))}
       </DataTable>
+      <TablePager controls={pager} />
       <TeacherFormDialog teacher={editing} onOpenChange={(open) => !open && setEditing(null)} />
       <ConfirmDeleteDialog
         open={!!deleting}
