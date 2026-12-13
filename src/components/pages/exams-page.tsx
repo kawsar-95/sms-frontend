@@ -756,15 +756,7 @@ function MarksEntryGrid({
         <h2>Enter marks</h2>
         {isDirty && <Badge tone="amber">Unsaved changes</Badge>}
       </div>
-      <div
-        style={{
-          padding: "16px 17px 0",
-          display: "flex",
-          gap: 12,
-          alignItems: "flex-end",
-          flexWrap: "wrap",
-        }}
-      >
+      <div className="marks-toolbar">
         <label style={{ minWidth: 220 }}>
           Subject
           <select
@@ -785,7 +777,7 @@ function MarksEntryGrid({
           </select>
         </label>
         {lockedSectionId ? (
-          <div style={{ fontSize: 12, color: "var(--muted-foreground)" }}>
+          <div className="marks-toolbar-note">
             Section: <strong style={{ color: "var(--foreground)" }}>{lockedSectionName}</strong>
           </div>
         ) : (
