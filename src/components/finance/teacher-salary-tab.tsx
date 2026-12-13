@@ -629,8 +629,8 @@ export function TeacherSalaryTab() {
           <Badge tone="teal">{rows.length} Teachers</Badge>
         </div>
         <div style={{ padding: "0 16px 12px" }}>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
-            <div className="search-input" style={{ flex: "1 1 220px" }}>
+          <div className="salary-filters">
+            <div className="search-input">
               <Search size={15} />
               <input
                 value={search}

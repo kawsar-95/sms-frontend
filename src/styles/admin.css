@@ -808,3 +808,9 @@ td { padding-top: 8px; padding-bottom: 8px; }
 .two-fields.even { grid-template-columns: 1fr 1fr; align-items: end; }
 @media (max-width: 480px) { .two-fields.even { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .student-form [style*="repeat(3"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+
+/* Teacher Salary filters: search + two selects share one row; they wrap on narrow screens.
+   Selects are width:100% globally, which stacked each one on its own full-width line. */
+.salary-filters { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 12px; margin-bottom: 12px; }
+.salary-filters .search-input { flex: 1 1 240px; min-width: 0; }
+.salary-filters select { width: auto; flex: 0 1 180px; min-width: 140px; }
