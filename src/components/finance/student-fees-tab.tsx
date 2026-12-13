@@ -53,6 +53,7 @@ import {
   type StudentFeeDto,
 } from "@/lib/finance-api";
 import { ApiError } from "@/lib/api";
+import { VoidReasonDialog } from "@/components/finance/void-reason-dialog";
 import { exportStyledExcel } from "@/lib/excel-export";
 import { localDateString } from "@/lib/utils";
 import { MONTHS, YEAR_OPTIONS } from "@/lib/month-year-options";
@@ -344,24 +345,23 @@ function StudentFeeDetailDialog({ id, onClose }: { id: number; onClose: () => vo
       toast.error(error instanceof ApiError ? error.message : "Couldn't record payment"),
   });
 
+  const [voidTarget, setVoidTarget] = useState<number | null>(null);
+
   const voidPayment = useMutation({
-    mutationFn: (paymentId: number) => {
-      const reason = window.prompt("Reason for voiding this payment?");
-      if (!reason || reason.trim().length < 3) throw new Error("cancelled");
-      return voidStudentPayment(paymentId, reason);
-    },
+    mutationFn: ({ paymentId, reason }: { paymentId: number; reason: string }) =>
+      voidStudentPayment(paymentId, reason),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["student-fee", id] });
       queryClient.invalidateQueries({ queryKey: ["student-fees"] });
       toast.success("Payment voided");
+      setVoidTarget(null);
     },
-    onError: (error) => {
-      if (error instanceof Error && error.message === "cancelled") return;
-      toast.error(error instanceof ApiError ? error.message : "Couldn't void payment");
-    },
+    onError: (error) =>
+      toast.error(error instanceof ApiError ? error.message : "Couldn't void payment"),
   });
 
   return (
+    <>
     <Dialog open onOpenChange={(v) => !v && onClose()}>
       <DialogContent style={{ maxWidth: 680 }}>
         <DialogHeader>
@@ -481,7 +481,7 @@ function StudentFeeDetailDialog({ id, onClose }: { id: number; onClose: () => vo
                           <Button
                             size="sm"
                             variant="ghost"
-                            onClick={() => voidPayment.mutate(p.id)}
+                            onClick={() => setVoidTarget(p.id)}
                           >
                             Void
                           </Button>
@@ -525,6 +525,17 @@ function StudentFeeDetailDialog({ id, onClose }: { id: number; onClose: () => vo
           );
         })()}
     </Dialog>
+    {voidTarget !== null && (
+      <VoidReasonDialog
+        title="Void this payment?"
+        description="The payment is reversed. Enter a reason for the record."
+        confirmLabel="Void payment"
+        pending={voidPayment.isPending}
+        onCancel={() => setVoidTarget(null)}
+        onConfirm={(reason) => voidPayment.mutate({ paymentId: voidTarget, reason })}
+      />
+    )}
+    </>
   );
 }
 
