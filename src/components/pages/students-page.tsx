@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Badge, DataTable, EmptyRow, PageHeading, Panel } from "@/components/dashboard-ui";
+import { Badge, DataTable, EmptyRow, PageHeading, Panel, TablePager, usePagination } from "@/components/dashboard-ui";
 import { StudentAvatar } from "@/components/student-avatar";
 import { EditStudentDrawer } from "@/components/edit-student-drawer";
 import { DeleteStudentDialog } from "@/components/delete-student-dialog";
@@ -75,6 +75,7 @@ export function StudentsPage({ onAdd }: { onAdd: () => void }) {
       return true;
     });
   }, [students.data, search, filterClassId, filterSectionId, filterRoll]);
+  const pager = usePagination(filteredStudents, 25);
 
   return (
     <>
@@ -154,7 +155,7 @@ export function StudentsPage({ onAdd }: { onAdd: () => void }) {
           {!students.isLoading && (students.data?.length ?? 0) > 0 && filteredStudents.length === 0 && (
             <EmptyRow colSpan={9}>No students match your filters.</EmptyRow>
           )}
-          {filteredStudents.map((s) => {
+          {pager.rows.map((s) => {
             const guardian = s.guardians[0];
             return (
               <tr key={s.id}>
@@ -206,6 +207,7 @@ export function StudentsPage({ onAdd }: { onAdd: () => void }) {
             );
           })}
         </DataTable>
+        <TablePager controls={pager} />
       </Panel>
 
       <EditStudentDrawer

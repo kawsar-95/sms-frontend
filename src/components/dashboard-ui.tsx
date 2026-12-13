@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -88,6 +88,21 @@ export function EmptyRow({ colSpan, children }: { colSpan: number; children: Rea
 }
 
 export const PAGE_SIZES = [10, 25, 50, 100];
+
+/** Client-side paging for a list that is already filtered. Goes back to page 1 when the list or page size changes. */
+export function usePagination<T>(rows: T[], defaultPageSize = 25) {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
+  const total = rows.length;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  useEffect(() => setPage(1), [total, pageSize]);
+  const pageRows = useMemo(
+    () => rows.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [rows, currentPage, pageSize],
+  );
+  return { rows: pageRows, page: currentPage, pageCount, pageSize, total, setPage, setPageSize };
+}
 
 type PagerControls = {
   page: number;
