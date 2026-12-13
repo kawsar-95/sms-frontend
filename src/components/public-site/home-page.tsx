@@ -251,10 +251,9 @@ export function HomePage() {
                   href={resolvePublicAssetUrl(doc.fileUrl)}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`Download ${doc.title} (${fileType(doc.fileUrl)}, opens in a new tab)`}
                 >
                   <span className="pdf-symbol"><FileText size={22} /></span>
-                  <span className="document-copy"><span>{doc.title}</span><small>{fileType(doc.fileUrl)}</small></span>
+                  <span className="document-copy"><span>{doc.title}</span><small>{fileType(doc.fileUrl)}</small><span className="sr-only">, opens in a new tab</span></span>
                   <Download size={17} className="document-download" />
                 </a>
               ))}

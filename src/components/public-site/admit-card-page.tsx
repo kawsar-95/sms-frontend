@@ -12,7 +12,7 @@ import {
   requestPublicAdmitCardDownload,
   type PublicAdmitCardExamDto,
 } from "@/lib/public-admit-card-api";
-import { downloadAdmitCardPdf, type AdmitCardData } from "@/lib/admit-card-pdf";
+import type { AdmitCardData } from "@/lib/admit-card-pdf";
 
 type Status = { kind: "error" | "info"; message: string } | null;
 
@@ -127,6 +127,8 @@ export function AdmitCardPage() {
         sectionName: result.admitCard.sectionName,
         examName: result.admitCard.examName,
       };
+      // jsPDF + QR code are ~140 KB and only needed at this click, so they load on demand.
+      const { downloadAdmitCardPdf } = await import("@/lib/admit-card-pdf");
       await downloadAdmitCardPdf(data, site.data?.profile.phone, result.admitCard.photoDataUrl);
       setStatus({ kind: "info", message: "Admit card downloaded." });
     } catch (error) {

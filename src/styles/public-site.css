@@ -22,8 +22,9 @@
   --input: oklch(0.88 0.025 245);
   --muted-foreground: oklch(0.53 0.038 247);
   --school-navy: oklch(0.32 0.07 248);
-  --school-blue: oklch(0.56 0.2 248);
+  --school-blue: oklch(0.5 0.19 250);
   --school-green: oklch(0.66 0.16 164);
+  --school-green-strong: oklch(0.5 0.12 164); /* white text on this passes 4.5:1 */
   --school-sky: oklch(0.96 0.028 232);
   --school-deep: oklch(0.25 0.075 245);
 
@@ -70,8 +71,8 @@
 .site-search input::placeholder { color: oklch(0.56 0.055 248); }
 .site-search input:focus { outline: none; }
 .site-search:focus-within { border-color: var(--school-blue); }
-.search-submit { flex: none; width: 49px; height: 40px; min-height: 40px; border-radius: 0 999px 999px 0; background: var(--school-green); padding: 0; box-shadow: none; }
-.search-submit:hover { background: oklch(0.58 0.16 164); }
+.search-submit { flex: none; width: 49px; height: 40px; min-height: 40px; border-radius: 0 999px 999px 0; background: var(--school-green-strong); padding: 0; box-shadow: none; }
+.search-submit:hover { background: oklch(0.44 0.11 164); }
 .main-nav { position: relative; z-index: 5; border-block: 1px solid oklch(0.89 0.035 232); background: oklch(0.985 0.009 232); }
 .nav-inner { min-height: 43px; }
 .nav-links { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 43px; }
@@ -91,8 +92,8 @@
 .hero-copy h1 { margin: 0; font-size: clamp(27px, 3vw, 39px); line-height: 1.18; letter-spacing: 0; font-weight: 750; }
 .hero-copy h1 span { color: oklch(0.77 0.16 164); }
 .hero-copy p { margin: 8px 0 20px; font-size: clamp(14px, 1.35vw, 18px); line-height: 1.45; }
-.hero-button { gap: 20px; min-height: 42px; padding-inline: 22px; border: 0; border-radius: 999px; background: var(--school-green); color: white; font-size: 13px; font-weight: 700; box-shadow: none; }
-.hero-button:hover { background: oklch(0.58 0.15 164); }
+.hero-button { gap: 20px; min-height: 42px; padding-inline: 22px; border: 0; border-radius: 999px; background: var(--school-green-strong); color: white; font-size: 13px; font-weight: 700; box-shadow: none; }
+.hero-button:hover { background: oklch(0.44 0.11 164); }
 .hero-dots { position: absolute; bottom: 6px; left: 50%; display: flex; align-items: center; gap: 0; transform: translateX(-50%); }
 .hero-dot { position: relative; width: 24px; height: 24px; border: 0; background: transparent; }
 .hero-dot::after { content: ""; position: absolute; inset: 7px; border: 1px solid white; border-radius: 50%; background: oklch(1 0 0 / 35%); }
@@ -146,15 +147,15 @@ button.notice-row { width: 100%; border: 0; border-bottom: 1px solid oklch(0.93 
 .notice-result-meta { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid oklch(0.93 0.025 234); }
 .notice-result-meta dt { color: var(--muted-foreground); font-size: 12px; }
 .notice-result-meta dd { margin: 0; font-weight: 600; color: var(--school-deep); }
-.quick-heading { background: oklch(0.57 0.19 248); color: white; }
+.quick-heading { background: oklch(0.5 0.19 250); color: white; }
 .quick-heading h2 { color: white; }
 .quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; padding: 13px; }
 .quick-card { position: relative; display: grid; min-height: 83px; grid-template-columns: 44px 1fr; align-items: center; gap: 11px; padding: 10px; border-radius: 8px; transition: transform 170ms ease, filter 170ms ease; }
 .quick-card:hover { transform: translateY(-2px); filter: saturate(1.14); }
 .quick-mint { background: oklch(0.95 0.043 164); color: oklch(0.4 0.12 164); }
-.quick-violet { background: oklch(0.958 0.035 303); color: oklch(0.56 0.19 299); }
-.quick-sky { background: oklch(0.955 0.037 237); color: oklch(0.53 0.18 245); }
-.quick-peach { background: oklch(0.965 0.045 74); color: oklch(0.64 0.18 53); }
+.quick-violet { background: oklch(0.958 0.035 303); color: oklch(0.48 0.19 299); }
+.quick-sky { background: oklch(0.955 0.037 237); color: oklch(0.47 0.17 248); }
+.quick-peach { background: oklch(0.965 0.045 74); color: oklch(0.5 0.13 50); }
 /* No `color` of its own here — it must inherit .quick-card's tone color
    (e.g. oklch(0.4 0.12 164) for mint) so `background: currentColor` paints
    a colored circle. Setting color here would make currentColor resolve to
