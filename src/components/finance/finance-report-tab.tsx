@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { format, startOfMonth, endOfMonth } from "date-fns";
 import {
   Area,
@@ -13,7 +13,7 @@ import {
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DateInput } from "@/components/ui/date-input";
-import { Badge, DataTable, EmptyRow, Panel } from "@/components/dashboard-ui";
+import { Badge, DataTable, EmptyRow, Panel, TablePager } from "@/components/dashboard-ui";
 import { fetchClasses } from "@/lib/academics-api";
 import { fetchFinanceSummary, fetchFinanceTrend, fetchStudentsWithDues } from "@/lib/finance-api";
 import { downloadCsv } from "@/lib/csv";
@@ -38,11 +38,31 @@ export function FinanceReportTab() {
     queryKey: ["finance-trend", from, to],
     queryFn: () => fetchFinanceTrend(from, to),
   });
+  // The server pages this list (it can be long), so the pager works on the server total.
+  const [duesPage, setDuesPage] = useState(1);
+  const [duesPageSize, setDuesPageSize] = useState(10);
   const dues = useQuery({
-    queryKey: ["students-with-dues", classId],
+    queryKey: ["students-with-dues", classId, duesPage, duesPageSize],
     queryFn: () =>
-      fetchStudentsWithDues({ classId: classId === "" ? undefined : classId, pageSize: 100 }),
+      fetchStudentsWithDues({
+        classId: classId === "" ? undefined : classId,
+        page: duesPage,
+        pageSize: duesPageSize,
+      }),
+    placeholderData: keepPreviousData,
   });
+  const duesTotal = dues.data?.total ?? 0;
+  const duesPager = {
+    page: duesPage,
+    pageSize: duesPageSize,
+    total: duesTotal,
+    pageCount: Math.max(1, Math.ceil(duesTotal / duesPageSize)),
+    setPage: setDuesPage,
+    setPageSize: (size: number) => {
+      setDuesPageSize(size);
+      setDuesPage(1);
+    },
+  };
 
   const profit = summary.data?.profitLoss ?? 0;
 
@@ -89,7 +109,10 @@ export function FinanceReportTab() {
             Class
             <select
               value={classId}
-              onChange={(e) => setClassId(e.target.value ? parseInt(e.target.value, 10) : "")}
+              onChange={(e) => {
+                setClassId(e.target.value ? parseInt(e.target.value, 10) : "");
+                setDuesPage(1);
+              }}
             >
               <option value="">All classes</option>
               {classes.data?.map((c) => (
@@ -229,6 +252,7 @@ export function FinanceReportTab() {
             </tr>
           ))}
         </DataTable>
+        <TablePager controls={duesPager} />
       </Panel>
     </>
   );

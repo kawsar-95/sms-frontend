@@ -629,8 +629,8 @@ export function TeacherSalaryTab() {
           <Badge tone="teal">{rows.length} Teachers</Badge>
         </div>
         <div style={{ padding: "0 16px 12px" }}>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
-            <div className="search-input" style={{ flex: "1 1 220px" }}>
+          <div className="salary-filters">
+            <div className="search-input">
               <Search size={15} />
               <input
                 value={search}
@@ -684,45 +684,61 @@ export function TeacherSalaryTab() {
             No teachers match your filters.
           </p>
         )}
+        {filteredRows.length > 0 && (
+          <div className="salary-head" aria-hidden="true">
+            <span>Teacher</span>
+            <span className="num">Salary</span>
+            <span className="num">Paid</span>
+            <span className="num">Due</span>
+            <span>Progress</span>
+            <span>Status</span>
+            <span />
+          </div>
+        )}
         {filteredRows.map((r) => {
           const pct = r.amountDue > 0 ? Math.min(100, Math.round((r.paid / r.amountDue) * 100)) : 0;
           return (
             <div key={r.id} className="salary-row" onClick={() => setSelectedId(r.id)}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                <div>
-                  <strong>{r.teacherName}</strong>
-                  <p className="muted-cell" style={{ margin: "2px 0 0", fontSize: 12 }}>
-                    {r.teacherSubject ? `${r.teacherSubject} Teacher` : "Teacher"}
-                  </p>
-                </div>
-                <Badge tone={statusTone[r.status]}>{statusLabel[r.status]}</Badge>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", margin: "10px 0 6px", fontSize: 12 }}>
-                <span className="muted-cell">Salary: {money(r.amountDue)}</span>
-                <span>Paid: {money(r.paid)}</span>
-              </div>
-              <div className="progress-track progress-track-sm">
-                <div
-                  className="progress-fill"
-                  style={{ width: `${pct}%`, background: r.status === "UNPAID" ? "var(--red)" : "var(--green)" }}
-                />
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 10 }}>
-                <span className="muted-cell" style={{ fontSize: 12 }}>
-                  Due: {money(r.remaining)}
+              <div className="salary-teacher">
+                <strong>{r.teacherName}</strong>
+                <span className="muted-cell">
+                  {r.teacherSubject ? `${r.teacherSubject} Teacher` : "Teacher"}
                 </span>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedId(r.id);
-                  }}
-                >
-                  View / Pay
-                  <ArrowRight size={14} />
-                </Button>
               </div>
+              <span className="num" data-label="Salary">{money(r.amountDue)}</span>
+              <span className="num" data-label="Paid">{money(r.paid)}</span>
+              <span className={r.remaining > 0 ? "num salary-due" : "num muted-cell"} data-label="Due">
+                {money(r.remaining)}
+              </span>
+              <div className="salary-progress" title={`${pct}% paid`}>
+                <div
+                  className="progress-track progress-track-sm"
+                  role="progressbar"
+                  aria-label={`${r.teacherName}: ${pct}% paid`}
+                  aria-valuenow={pct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className="progress-fill"
+                    style={{ width: `${pct}%`, background: r.status === "UNPAID" ? "var(--red)" : "var(--green)" }}
+                  />
+                </div>
+                <small>{pct}%</small>
+              </div>
+              <Badge tone={statusTone[r.status]}>{statusLabel[r.status]}</Badge>
+              <Button
+                size="sm"
+                variant="outline"
+                aria-label={`View or pay salary for ${r.teacherName}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedId(r.id);
+                }}
+              >
+                {r.status === "PAID" ? "View" : "Pay"}
+                <ArrowRight size={14} />
+              </Button>
             </div>
           );
         })}
