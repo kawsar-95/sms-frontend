@@ -60,7 +60,14 @@ export function GalleryPage() {
                 onClick={() => setActive(photo)}
                 aria-label={photo.caption ? `View photo: ${photo.caption}` : "View photo"}
               >
-                <img src={resolvePublicAssetUrl(photo.imageUrl)} alt={photo.caption ?? ""} loading="lazy" />
+                <img
+                  src={resolvePublicAssetUrl(photo.imageUrl)}
+                  alt={photo.caption ?? ""}
+                  width={320}
+                  height={240}
+                  loading="lazy"
+                  decoding="async"
+                />
               </button>
             ))}
           </div>

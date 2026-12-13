@@ -15,6 +15,9 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "../lib/auth";
 import { Toaster } from "@/components/ui/sonner";
 
+const FONT_STYLESHEET =
+  "https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Caveat:wght@600&display=swap";
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -99,10 +102,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/logo.jpeg", type: "image/jpeg" },
+      { rel: "icon", href: "/favicon.ico" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Caveat:wght@600&display=swap" },
+    ],
+    // A <link rel="stylesheet"> in the head blocks first paint until Google Fonts answers.
+    // A script-inserted one does not; text shows in the fallback font and swaps (display=swap).
+    scripts: [
+      {
+        children: `(function(){var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(FONT_STYLESHEET)};document.head.appendChild(l)})()`,
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -116,6 +125,9 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <noscript>
+          <link rel="stylesheet" href={FONT_STYLESHEET} />
+        </noscript>
       </head>
       <body>
         {children}
