@@ -87,6 +87,11 @@ export function HomePage() {
   const schoolName = profile?.schoolName ?? "Agradoot Preparatory and High School";
   const tagline = profile?.tagline ?? "Learn, Grow, Build a Better Tomorrow";
 
+  // Until the site data answers we don't know whether an uploaded hero exists, so no image is drawn
+  // (the hero keeps its navy background). Drawing the bundled fallback first meant ~285 KB of
+  // downloaded-then-discarded image whenever the school had uploaded its own.
+  const heroReady = !site.isPending;
+
   const heroSlides = useMemo(() => {
     const images = site.data?.heroImages ?? [];
     return images.length > 0
@@ -118,6 +123,19 @@ export function HomePage() {
   }, []);
 
   const autoplay = heroSlides.length > 1 && !paused && !hovering && !reducedMotion;
+
+  // Only the visible slide is requested. The next one is fetched 2s after the current one has been
+  // shown (page already loaded and idle), so it is ready by the time the slideshow advances.
+  useEffect(() => {
+    if (!autoplay) return;
+    const next = heroSlides[(heroIndex + 1) % heroSlides.length];
+    const timer = setTimeout(() => {
+      const image = new Image();
+      image.decoding = "async";
+      image.src = next as string;
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [autoplay, heroIndex, heroSlides]);
   useEffect(() => {
     if (!autoplay) return;
     const timer = setInterval(() => {
@@ -139,14 +157,17 @@ export function HomePage() {
           onFocus={() => setHovering(true)}
           onBlur={() => setHovering(false)}
         >
-          <img
-            className="hero-photo"
-            src={heroSlides[heroIndex]}
-            width={1920}
-            height={768}
-            alt="Students gathering together on their school campus"
-            fetchPriority="high"
-          />
+          {heroReady && (
+            <img
+              className="hero-photo"
+              src={heroSlides[heroIndex]}
+              width={1920}
+              height={768}
+              alt="Students gathering together on their school campus"
+              fetchPriority="high"
+              decoding="async"
+            />
+          )}
           <div className="hero-tint" />
           <div className="school-container hero-inner">
             <div className="hero-copy">
@@ -261,7 +282,14 @@ export function HomePage() {
                   onClick={() => setActivePhoto(photo)}
                   aria-label={photo.caption ? `View photo: ${photo.caption}` : "View photo"}
                 >
-                  <img src={resolvePublicAssetUrl(photo.imageUrl)} alt={photo.caption ?? ""} loading="lazy" />
+                  <img
+                    src={resolvePublicAssetUrl(photo.imageUrl)}
+                    alt={photo.caption ?? ""}
+                    width={320}
+                    height={240}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </button>
               ))}
             </div>

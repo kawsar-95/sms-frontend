@@ -78,6 +78,9 @@ export function SiteHeader({ onSearchSubmit }: { onSearchSubmit?: (term: string)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const profile = site.data?.profile;
+  // The server renders before the profile is known. Drawing the fallback logo then made every visitor
+  // download /logo.jpeg *and* the uploaded logo, so the image waits for the answer (same box, no shift).
+  const profileReady = !site.isPending;
 
   const today = new Intl.DateTimeFormat("en-GB", {
     month: "short",
@@ -144,7 +147,11 @@ export function SiteHeader({ onSearchSubmit }: { onSearchSubmit?: (term: string)
         <div className="school-container masthead-inner">
           <Link className="site-brand" to="/" aria-label={`${schoolName} home`}>
             <span className="brand-emblem">
-              <img src={logoUrl} alt="" width={66} height={66} />
+              {profileReady ? (
+                <img src={logoUrl} alt="" width={66} height={66} decoding="async" />
+              ) : (
+                <span className="brand-emblem-placeholder" aria-hidden="true" />
+              )}
             </span>
             <span className="brand-copy">
               <strong>{schoolName}</strong>
@@ -234,6 +241,7 @@ export function SocialLinks({ profile, small }: { profile: SocialProfile | undef
 export function SiteFooter() {
   const site = useSiteProfile();
   const profile = site.data?.profile;
+  const profileReady = !site.isPending;
   const institutions = site.data?.institutions ?? [];
   const schoolName = profile?.schoolName ?? "Agradoot Preparatory and High School";
   const logoUrl = resolveLogoUrl(profile?.logoUrl);
@@ -245,7 +253,11 @@ export function SiteFooter() {
       <div className="school-container footer-main">
         <div className="footer-about">
           <Link to="/" className="footer-brand">
-            <img src={logoUrl} alt="" width={50} height={50} />
+            {profileReady ? (
+              <img src={logoUrl} alt="" width={50} height={50} loading="lazy" decoding="async" />
+            ) : (
+              <span className="footer-logo-placeholder" aria-hidden="true" />
+            )}
             <strong>{schoolName}</strong>
           </Link>
           <p>

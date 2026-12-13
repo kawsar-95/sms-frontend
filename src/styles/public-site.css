@@ -479,3 +479,9 @@ button.notice-row { width: 100%; border: 0; border-bottom: 1px solid oklch(0.93 
 /* Letting the page shrink below the shared 320px body minimum avoids sideways
    scrolling on folded phones (~280px). */
 body:has(.school-site) { min-width: 0; }
+
+/* Same box as the logo image, shown until the site profile has loaded. */
+.brand-emblem-placeholder { display: block; width: 66px; height: 66px; border-radius: 50%; background: oklch(0.96 0.01 245); }
+.footer-logo-placeholder { display: block; width: 49px; height: 49px; flex: none; border-radius: 50%; background: oklch(1 0 0 / 12%); }
+@media (max-width: 720px) { .brand-emblem-placeholder { width: 48px; height: 48px; } }
+@media (max-width: 400px) { .brand-emblem-placeholder { width: 42px; height: 42px; } }
