@@ -485,3 +485,10 @@ body:has(.school-site) { min-width: 0; }
 .footer-logo-placeholder { display: block; width: 49px; height: 49px; flex: none; border-radius: 50%; background: oklch(1 0 0 / 12%); }
 @media (max-width: 720px) { .brand-emblem-placeholder { width: 48px; height: 48px; } }
 @media (max-width: 400px) { .brand-emblem-placeholder { width: 42px; height: 42px; } }
+
+/* Icon + text rows: keep the icon on the FIRST line when the text wraps (they were centred on the
+   whole block, so on phones the icon floated between two lines). */
+.about-activity-list li { align-items: flex-start; }
+.about-activity-list li svg { margin-top: 2px; }
+.footer-column > a { align-items: flex-start; padding: 7px 0; min-height: 32px; box-sizing: border-box; }
+.footer-column > a > svg { flex: none; margin-top: 1px; }
