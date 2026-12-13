@@ -145,7 +145,7 @@ export function SiteHeader({ onSearchSubmit }: { onSearchSubmit?: (term: string)
 
       <header className="masthead">
         <div className="school-container masthead-inner">
-          <Link className="site-brand" to="/" aria-label={`${schoolName} home`}>
+          <Link className="site-brand" to="/">
             <span className="brand-emblem">
               {profileReady ? (
                 <img src={logoUrl} alt="" width={66} height={66} decoding="async" />
@@ -183,7 +183,6 @@ export function SiteHeader({ onSearchSubmit }: { onSearchSubmit?: (term: string)
             className="mobile-nav-toggle"
             type="button"
             aria-expanded={mobileMenuOpen}
-            aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
             onClick={() => setMobileMenuOpen((open) => !open)}
           >
             {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
