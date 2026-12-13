@@ -858,7 +858,7 @@ function MarksEntryGrid({
                   title={rowErrors[row.studentId]}
                 />
                 {rowErrors[row.studentId] && (
-                  <div style={{ color: "var(--red)", fontSize: 11, marginTop: 4 }}>
+                  <div style={{ color: "var(--red)", fontSize: 12, marginTop: 4 }}>
                     {rowErrors[row.studentId]}
                   </div>
                 )}
@@ -1328,7 +1328,7 @@ export function ExamsPage() {
               <td className="muted-cell">{exam.section?.name ?? "All"}</td>
               <td className="mono strong">{exam.examDate ?? "—"}</td>
               <td>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <div className="badge-stack">
                   {exam.publishedAt ? (
                     <Badge tone="green">Published</Badge>
                   ) : (

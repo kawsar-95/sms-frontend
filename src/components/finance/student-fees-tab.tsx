@@ -452,6 +452,7 @@ function StudentFeeDetailDialog({ id, onClose }: { id: number; onClose: () => vo
               </p>
               <DataTable
                 headers={["DATE", "AMOUNT", "METHOD", "RECEIPT", ""]}
+                numeric={[1]}
                 widths="1fr 1fr 1fr 1.3fr 1.3fr"
               >
                 {detail.data.payments.length === 0 && (
@@ -1190,6 +1191,7 @@ export function StudentFeesTab() {
             "STATUS",
             "ACTIONS",
           ]}
+          numeric={[4, 5, 6]}
           widths="1.4fr 1fr .9fr .7fr .8fr .8fr .8fr .8fr .6fr"
         >
           {fees.isLoading && <EmptyRow colSpan={9}>Loading…</EmptyRow>}
@@ -1200,7 +1202,7 @@ export function StudentFeesTab() {
             <tr key={f.id} style={{ cursor: "pointer" }} onClick={() => setSelectedId(f.id)}>
               <td>
                 <div style={{ fontWeight: 600 }}>{f.studentName}</div>
-                <div className="muted-cell mono" style={{ fontSize: 11 }}>
+                <div className="muted-cell mono" style={{ fontSize: 12 }}>
                   ID: {f.studentCode}
                 </div>
               </td>
