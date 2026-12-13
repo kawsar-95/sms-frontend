@@ -43,8 +43,20 @@ export function AdmitCardPage() {
 
   const findExams = async () => {
     setStatus(null);
-    if (!classId || !sectionId || !roll || !dateOfBirth) {
-      setStatus({ kind: "error", message: "Select a class, section, roll number, and date of birth first." });
+    const missing = [
+      ["admit-class", classId, "class"],
+      ["admit-section", sectionId, "section"],
+      ["admit-roll", roll, "roll number"],
+      ["admit-dob", dateOfBirth, "date of birth"],
+    ].filter(([, value]) => !value);
+    if (missing.length > 0) {
+      setStatus({
+        kind: "error",
+        message: `Enter your ${new Intl.ListFormat("en", { style: "long", type: "conjunction" }).format(
+          missing.map(([, , label]) => label as string),
+        )} first.`,
+      });
+      document.getElementById(missing[0]![0]!)?.focus();
       return;
     }
     setFinding(true);
@@ -142,14 +154,24 @@ export function AdmitCardPage() {
         tagline="Find your exam admit card by class, section, and roll number — no login needed."
       />
 
-      <main className="school-container subpage-main">
+      <main id="main-content" tabIndex={-1} className="school-container subpage-main">
         <section className="subpage-section">
           <h2><IdCard size={19} />Find your admit card</h2>
-          <div className="subpage-card admit-card-form">
+          <form
+            className="subpage-card admit-card-form"
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (examId) void handleDownload();
+              else void findExams();
+            }}
+          >
             <div className="admit-form-row">
               <label>
                 Class
                 <select
+                  id="admit-class"
+                  required
                   value={classId}
                   onChange={(e) => {
                     setClassId(e.target.value);
@@ -171,6 +193,8 @@ export function AdmitCardPage() {
               <label>
                 Section
                 <select
+                  id="admit-section"
+                  required
                   value={sectionId}
                   onChange={(e) => {
                     setSectionId(e.target.value);
@@ -191,8 +215,11 @@ export function AdmitCardPage() {
               <label>
                 Roll number
                 <input
+                  id="admit-roll"
+                  required
                   type="number"
                   min={1}
+                  inputMode="numeric"
                   value={roll}
                   onChange={(e) => {
                     setRoll(e.target.value);
@@ -204,6 +231,7 @@ export function AdmitCardPage() {
               <label>
                 Date of birth
                 <input
+                  id="admit-dob"
                   type="date"
                   required
                   value={dateOfBirth}
@@ -212,7 +240,7 @@ export function AdmitCardPage() {
               </label>
             </div>
 
-            <Button type="button" variant="outline" onClick={findExams} disabled={finding}>
+            <Button type="submit" variant="outline" disabled={finding || examId !== ""}>
               <Search size={14} />
               {finding ? "Searching…" : "Find exams"}
             </Button>
@@ -241,7 +269,7 @@ export function AdmitCardPage() {
                 )}
 
                 {examId && (
-                  <Button type="button" onClick={handleDownload} disabled={downloading || !recaptchaToken}>
+                  <Button type="submit" disabled={downloading || !recaptchaToken}>
                     <Download size={14} />
                     {downloading ? "Checking…" : "Download Admit Card"}
                   </Button>
@@ -250,12 +278,15 @@ export function AdmitCardPage() {
             )}
 
             {status && (
-              <p className={status.kind === "error" ? "admit-status admit-status-error" : "admit-status admit-status-info"}>
+              <p
+                role={status.kind === "error" ? "alert" : "status"}
+                className={status.kind === "error" ? "admit-status admit-status-error" : "admit-status admit-status-info"}
+              >
                 {status.kind === "error" ? <AlertTriangle size={15} /> : <CheckCircle2 size={15} />}
                 {status.message}
               </p>
             )}
-          </div>
+          </form>
         </section>
       </main>
 

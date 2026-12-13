@@ -11,6 +11,8 @@ import {
   GraduationCap,
   IdCard,
   Link as LinkIcon,
+  Pause,
+  Play,
   Trophy,
   type LucideIcon,
 } from "lucide-react";
@@ -35,6 +37,12 @@ interface FeedItem {
 }
 
 const INSTITUTION_TONES = new Set(["blue", "pink", "green", "ice"]);
+
+// "PDF", "DOCX"… from the file's extension instead of calling every download a PDF.
+function fileType(url: string) {
+  const ext = /\.([a-z0-9]{2,5})(?:\?|#|$)/i.exec(url)?.[1];
+  return ext ? ext.toUpperCase() : "File";
+}
 
 function formatDate(iso: string) {
   return new Intl.DateTimeFormat("en-GB", { month: "short", day: "2-digit", year: "numeric" }).format(
@@ -95,20 +103,42 @@ export function HomePage() {
     setHeroIndex(0);
   }, [heroSlides]);
 
+  // Auto-advance only when the visitor hasn't asked for less motion, and never
+  // while they're pointing at / focused in the slideshow or have paused it.
+  const [paused, setPaused] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
   useEffect(() => {
-    if (heroSlides.length <= 1) return;
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(query.matches);
+    const onChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+
+  const autoplay = heroSlides.length > 1 && !paused && !hovering && !reducedMotion;
+  useEffect(() => {
+    if (!autoplay) return;
     const timer = setInterval(() => {
       setHeroIndex((i) => (i + 1) % heroSlides.length);
-    }, 3000);
+    }, 5000);
     return () => clearInterval(timer);
-  }, [heroSlides]);
+  }, [autoplay, heroSlides]);
 
   return (
     <div className="school-site" id="home">
       <SiteHeader />
 
-      <main>
-        <section className="hero" aria-label={`Welcome to ${schoolName}`}>
+      <main id="main-content" tabIndex={-1}>
+        <section
+          className="hero"
+          aria-label={`Welcome to ${schoolName}`}
+          onMouseEnter={() => setHovering(true)}
+          onMouseLeave={() => setHovering(false)}
+          onFocus={() => setHovering(true)}
+          onBlur={() => setHovering(false)}
+        >
           <img
             className="hero-photo"
             src={heroSlides[heroIndex]}
@@ -124,12 +154,22 @@ export function HomePage() {
               <h1>Agradoot <span>Preparatory and High School</span></h1>
               <p>Building a brighter future through<br className="desktop-break" /> quality education and strong values.</p>
               <Button asChild className="hero-button">
-                <Link to="/about">Learn More <ArrowRight size={18} /></Link>
+                <Link to="/about">About our school <ArrowRight size={18} /></Link>
               </Button>
             </div>
           </div>
           {heroSlides.length > 1 && (
-            <div className="hero-dots" aria-label={`Slide ${heroIndex + 1} of ${heroSlides.length}`}>
+            <div className="hero-dots" role="group" aria-label={`Slide ${heroIndex + 1} of ${heroSlides.length}`}>
+              {!reducedMotion && (
+                <button
+                  type="button"
+                  className="hero-pause"
+                  aria-label={paused ? "Play slideshow" : "Pause slideshow"}
+                  onClick={() => setPaused((p) => !p)}
+                >
+                  {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
+                </button>
+              )}
               {heroSlides.map((slide, index) => (
                 <button
                   key={slide}
@@ -137,6 +177,7 @@ export function HomePage() {
                   className={index === heroIndex ? "hero-dot hero-dot-current" : "hero-dot"}
                   style={{ cursor: "pointer", padding: 0 }}
                   aria-label={`Show slide ${index + 1}`}
+                  aria-current={index === heroIndex ? "true" : undefined}
                   onClick={() => setHeroIndex(index)}
                 />
               ))}
@@ -189,10 +230,10 @@ export function HomePage() {
                   href={resolvePublicAssetUrl(doc.fileUrl)}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`Download ${doc.title}`}
+                  aria-label={`Download ${doc.title} (${fileType(doc.fileUrl)}, opens in a new tab)`}
                 >
                   <span className="pdf-symbol"><FileText size={22} /></span>
-                  <span className="document-copy"><span>{doc.title}</span><small>PDF</small></span>
+                  <span className="document-copy"><span>{doc.title}</span><small>{fileType(doc.fileUrl)}</small></span>
                   <Download size={17} className="document-download" />
                 </a>
               ))}
@@ -255,7 +296,7 @@ export function HomePage() {
 
 function NoticeRow({ item }: { item: FeedItem }) {
   return (
-    <Link className="notice-row" to={item.kind === "result" ? "/results" : "/notices"}>
+    <Link className="notice-row" to="/notices" search={{ open: item.key }}>
       <span className={`notice-icon ${item.kind === "result" ? "notice-icon-amber" : "notice-icon-sky"}`}>
         {item.kind === "result" ? <Trophy size={17} /> : <FileText size={17} />}
       </span>

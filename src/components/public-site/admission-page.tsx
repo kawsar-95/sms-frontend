@@ -61,7 +61,7 @@ export function AdmissionPage() {
         tagline="Join the family — here's how admission works, what you'll need, and what it costs."
       />
 
-      <main className="school-container subpage-main">
+      <main id="main-content" tabIndex={-1} className="school-container subpage-main">
         <section className="subpage-section">
           <h2><ClipboardList size={19} />Admission Process</h2>
           <ol className="admission-steps">

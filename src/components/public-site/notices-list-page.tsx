@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, FileText, Search, Trophy, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useModal } from "@/components/public-site/use-modal";
 import { BackToTop, SiteFooter, SiteHeader, SubpageHero } from "@/components/public-site/site-chrome";
 import { fetchPublicNotices, fetchPublicResultsAnnouncements } from "@/lib/public-site-api";
 
@@ -26,19 +28,21 @@ function formatDate(iso: string) {
 // body, so its exam type/year (otherwise never shown anywhere) fill the modal
 // instead of leaving it looking empty.
 function NoticeDetailModal({ item, onClose }: { item: FeedItem; onClose: () => void }) {
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  const modalRef = useRef<HTMLDivElement>(null);
+  useModal(modalRef, onClose);
 
   return (
     <div className="notice-modal-overlay" onClick={onClose}>
-      <div className="notice-modal" onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={modalRef}
+        className="notice-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="notice-modal-title"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="notice-modal-header">
-          <h2>{item.title}</h2>
+          <h2 id="notice-modal-title">{item.title}</h2>
           <button type="button" className="notice-modal-close" onClick={onClose} aria-label="Close">
             <X size={18} />
           </button>
@@ -71,9 +75,25 @@ function NoticeDetailModal({ item, onClose }: { item: FeedItem; onClose: () => v
   );
 }
 
-export function NoticesListPage({ initialQuery }: { initialQuery?: string | undefined }) {
+const PAGE_SIZE = 10;
+
+export function NoticesListPage({
+  initialQuery,
+  openKey,
+}: {
+  initialQuery?: string | undefined;
+  /** Feed item key (e.g. "notice-7") to open straight away, from a link on the home page. */
+  openKey?: string | undefined;
+}) {
   const [search, setSearch] = useState(initialQuery ?? "");
   const [selected, setSelected] = useState<FeedItem | null>(null);
+  const [shown, setShown] = useState(PAGE_SIZE);
+
+  // The header search navigates to /notices?q=… — on this page that only changes the URL,
+  // so the box has to follow it or it keeps showing the previous term.
+  useEffect(() => {
+    setSearch(initialQuery ?? "");
+  }, [initialQuery]);
 
   const notices = useQuery({ queryKey: ["public-notices"], queryFn: fetchPublicNotices });
   const results = useQuery({
@@ -114,21 +134,38 @@ export function NoticesListPage({ initialQuery }: { initialQuery?: string | unde
   );
   const isLoading = notices.isLoading || results.isLoading;
 
+  useEffect(() => setShown(PAGE_SIZE), [query]);
+
+  useEffect(() => {
+    if (!openKey) return;
+    const match = feed.find((item) => item.key === openKey);
+    if (match) setSelected(match);
+  }, [openKey, feed]);
+
   return (
     <div className="school-site">
       <SiteHeader />
       <SubpageHero title="Notices" tagline="Every notice and result announcement published by the school, newest first." />
 
-      <main className="school-container subpage-main">
-        <div className="pill-search" style={{ marginBottom: 20 }}>
+      <main id="main-content" tabIndex={-1} className="school-container subpage-main">
+        <div className="pill-search" style={{ marginBottom: 8 }}>
           <Search size={15} />
           <input
+            type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search notices…"
             aria-label="Search notices"
           />
+          {search && (
+            <button type="button" className="pill-search-clear" aria-label="Clear search" onClick={() => setSearch("")}>
+              <X size={15} />
+            </button>
+          )}
         </div>
+        <p className="list-count" role="status">
+          {!isLoading && (query ? `${visible.length} of ${feed.length} notices match` : `${feed.length} notices`)}
+        </p>
 
         <div className="subpage-card notices-page-list">
           {isLoading && <p className="empty-search">Loading notices…</p>}
@@ -137,7 +174,7 @@ export function NoticesListPage({ initialQuery }: { initialQuery?: string | unde
               {query ? `No notices match "${search}".` : "No notices published yet — check back soon."}
             </p>
           )}
-          {visible.map((item) => (
+          {visible.slice(0, shown).map((item) => (
             <button
               type="button"
               className="notice-row notice-row-full"
@@ -159,6 +196,13 @@ export function NoticesListPage({ initialQuery }: { initialQuery?: string | unde
             </button>
           ))}
         </div>
+        {visible.length > shown && (
+          <div className="show-more">
+            <Button type="button" variant="outline" onClick={() => setShown((n) => n + PAGE_SIZE)}>
+              Show more ({visible.length - shown} left)
+            </Button>
+          </div>
+        )}
       </main>
 
       {selected && <NoticeDetailModal item={selected} onClose={() => setSelected(null)} />}

@@ -29,9 +29,17 @@ function NotFoundComponent() {
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Go home
+            Go to the home page
           </Link>
         </div>
+        <p className="mt-8 text-xs uppercase tracking-wide text-muted-foreground">Or try</p>
+        <nav aria-label="Helpful links" className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
+          <Link to="/notices" className="underline underline-offset-2">Notices</Link>
+          <Link to="/admission" className="underline underline-offset-2">Admissions</Link>
+          <Link to="/results" className="underline underline-offset-2">Results</Link>
+          <Link to="/admit-card" className="underline underline-offset-2">Admit card</Link>
+          <Link to="/contact" className="underline underline-offset-2">Contact us</Link>
+        </nav>
       </div>
     </div>
   );

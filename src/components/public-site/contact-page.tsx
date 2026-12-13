@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Clock3, Mail, MapPin, Navigation, Phone } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { BackToTop, SiteFooter, SiteHeader, SubpageHero } from "@/components/public-site/site-chrome";
+import { BackToTop, SiteFooter, SiteHeader, SocialLinks, SubpageHero } from "@/components/public-site/site-chrome";
 import { fetchPublicSite } from "@/lib/public-site-api";
 
 export function ContactPage() {
@@ -15,7 +15,7 @@ export function ContactPage() {
       <SiteHeader />
       <SubpageHero title="Contact Us" tagline={`We'd love to hear from you — reach ${schoolName} directly.`} />
 
-      <main className="school-container subpage-main">
+      <main id="main-content" tabIndex={-1} className="school-container subpage-main">
         <div className="contact-grid">
           <div className="subpage-card contact-card">
             <h2 className="contact-card-heading"><MapPin size={18} />Visit Us</h2>
@@ -48,15 +48,12 @@ export function ContactPage() {
             <p className="contact-card-text">Friday &amp; Saturday: Closed</p>
           </div>
 
-          <div className="subpage-card contact-card">
-            <h2 className="contact-card-heading">Follow Us</h2>
-            <div className="social-links" aria-label="Social media">
-              <a href={profile?.facebookUrl || "https://www.facebook.com/"} aria-label="Facebook" target="_blank" rel="noreferrer">f</a>
-              <a href={profile?.youtubeUrl || "https://www.youtube.com/"} aria-label="YouTube" target="_blank" rel="noreferrer">▶</a>
-              <a href={profile?.linkedinUrl || "https://www.linkedin.com/"} aria-label="LinkedIn" target="_blank" rel="noreferrer">in</a>
-              <a href={profile?.xUrl || "https://x.com/"} aria-label="X" target="_blank" rel="noreferrer">t</a>
+          {(profile?.facebookUrl || profile?.youtubeUrl || profile?.linkedinUrl || profile?.xUrl) && (
+            <div className="subpage-card contact-card">
+              <h2 className="contact-card-heading">Follow Us</h2>
+              <SocialLinks profile={profile} />
             </div>
-          </div>
+          )}
         </div>
       </main>
 

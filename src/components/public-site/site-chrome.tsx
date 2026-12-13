@@ -1,19 +1,23 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Bell,
   CalendarDays,
+  Facebook,
   FileText,
   GraduationCap,
   Images,
+  Linkedin,
   Mail,
   MapPin,
   Menu,
   Phone,
   Search,
+  Twitter,
   UsersRound,
   X,
+  Youtube,
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -99,6 +103,18 @@ export function SiteHeader({ onSearchSubmit }: { onSearchSubmit?: (term: string)
 
   return (
     <>
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          const main = document.getElementById("main-content");
+          main?.focus();
+          main?.scrollIntoView();
+        }}
+      >
+        Skip to main content
+      </a>
       <div className="top-strip">
         <div className="school-container top-strip-inner">
           <div className="top-date">
@@ -108,9 +124,9 @@ export function SiteHeader({ onSearchSubmit }: { onSearchSubmit?: (term: string)
             <span>{weekday}</span>
           </div>
           <div className="top-actions">
-            <a href={`mailto:${contactEmail}`}>
-              <Phone aria-hidden="true" size={14} />
-              <span>Contact school</span>
+            <a href={`mailto:${contactEmail}`} aria-label="Email the school">
+              <Mail aria-hidden="true" size={14} />
+              <span className="top-action-label">Email the school</span>
             </a>
             <a href="/admin/login">
               <UsersRound aria-hidden="true" size={14} />
@@ -137,14 +153,14 @@ export function SiteHeader({ onSearchSubmit }: { onSearchSubmit?: (term: string)
           </Link>
           <form className="site-search" role="search" onSubmit={submitSearch}>
             <label className="sr-only" htmlFor="school-search">
-              Search notices and documents
+              Search notices
             </label>
             <input
               id="school-search"
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search here..."
+              placeholder="Search notices…"
             />
             <Button type="submit" className="search-submit" aria-label="Search the website">
               <Search size={19} />
@@ -173,6 +189,7 @@ export function SiteHeader({ onSearchSubmit }: { onSearchSubmit?: (term: string)
                 <Link
                   key={label}
                   className={`nav-link${isActive ? " nav-link-home" : ""}`}
+                  aria-current={isActive ? "page" : undefined}
                   to={to}
                   onClick={() => setMobileMenuOpen(false)}
                 >
@@ -185,6 +202,32 @@ export function SiteHeader({ onSearchSubmit }: { onSearchSubmit?: (term: string)
         </div>
       </nav>
     </>
+  );
+}
+
+type SocialProfile = Pick<SchoolProfileDto, "facebookUrl" | "youtubeUrl" | "linkedinUrl" | "xUrl">;
+
+/**
+ * Only the networks the school actually configured. It used to fall back to
+ * facebook.com / youtube.com / linkedin.com / x.com home pages, which sent
+ * visitors to the wrong place and made it look like the school had accounts.
+ */
+export function SocialLinks({ profile, small }: { profile: SocialProfile | undefined; small?: boolean }) {
+  const links = [
+    { label: "Facebook", href: profile?.facebookUrl, Icon: Facebook },
+    { label: "YouTube", href: profile?.youtubeUrl, Icon: Youtube },
+    { label: "LinkedIn", href: profile?.linkedinUrl, Icon: Linkedin },
+    { label: "X", href: profile?.xUrl, Icon: Twitter },
+  ].filter((link) => link.href);
+  if (links.length === 0) return null;
+  return (
+    <div className={`social-links${small ? " social-links-small" : ""}`}>
+      {links.map(({ label, href, Icon }) => (
+        <a key={label} href={href!} target="_blank" rel="noopener noreferrer" aria-label={`${label} (opens in a new tab)`}>
+          <Icon size={small ? 14 : 16} aria-hidden="true" />
+        </a>
+      ))}
+    </div>
   );
 }
 
@@ -209,12 +252,7 @@ export function SiteFooter() {
             {profile?.aboutText ||
               "We are committed to providing quality education and moral values to build a better tomorrow."}
           </p>
-          <div className="social-links" aria-label="Social media">
-            <a href={profile?.facebookUrl || "https://www.facebook.com/"} aria-label="Facebook" target="_blank" rel="noreferrer">f</a>
-            <a href={profile?.youtubeUrl || "https://www.youtube.com/"} aria-label="YouTube" target="_blank" rel="noreferrer">▶</a>
-            <a href={profile?.linkedinUrl || "https://www.linkedin.com/"} aria-label="LinkedIn" target="_blank" rel="noreferrer">in</a>
-            <a href={profile?.xUrl || "https://x.com/"} aria-label="X" target="_blank" rel="noreferrer">t</a>
-          </div>
+          <SocialLinks profile={profile} />
         </div>
         <div className="footer-column">
           <h2>Pages</h2>
@@ -249,15 +287,6 @@ export function SiteFooter() {
       <div className="footer-bottom">
         <div className="school-container footer-bottom-inner">
           <p>Copyright © {new Date().getFullYear()}. All rights reserved by {schoolName}.</p>
-          <div className="footer-follow">
-            <span>Follow us</span>
-            <div className="social-links social-links-small" aria-label="Follow us">
-              <a href={profile?.facebookUrl || "https://www.facebook.com/"} aria-label="Facebook" target="_blank" rel="noreferrer">f</a>
-              <a href={profile?.linkedinUrl || "https://www.linkedin.com/"} aria-label="LinkedIn" target="_blank" rel="noreferrer">in</a>
-              <a href={profile?.youtubeUrl || "https://www.youtube.com/"} aria-label="YouTube" target="_blank" rel="noreferrer">▶</a>
-              <a href={profile?.xUrl || "https://x.com/"} aria-label="X" target="_blank" rel="noreferrer">t</a>
-            </div>
-          </div>
         </div>
       </div>
     </footer>
@@ -282,6 +311,14 @@ function FooterChevron({ trailing }: { trailing?: boolean }) {
 }
 
 export function BackToTop() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > 400);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  if (!visible) return null;
   return (
     <Button
       className="back-to-top"

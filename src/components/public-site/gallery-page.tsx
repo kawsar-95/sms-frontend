@@ -1,30 +1,19 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { BackToTop, SiteFooter, SiteHeader, SubpageHero } from "@/components/public-site/site-chrome";
+import { useModal } from "@/components/public-site/use-modal";
 import { resolvePublicAssetUrl } from "@/lib/public-api";
 import { fetchPublicSite, type GalleryPhotoDto } from "@/lib/public-site-api";
 
 export function Lightbox({ photo, onClose }: { photo: GalleryPhotoDto; onClose: () => void }) {
-  // F-16: this opened with no role/aria-modal at all, so a screen reader
-  // never announced it as a dialog — it just silently read whatever text
-  // happened to be behind the overlay. Moving focus to the close button on
-  // open is the minimum a dialog needs: it's reachable without a mouse and
-  // Tab doesn't escape into the page underneath immediately.
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    closeButtonRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  const frameRef = useRef<HTMLDivElement>(null);
+  useModal(frameRef, onClose);
 
   return (
     <div className="notice-modal-overlay lightbox-overlay" onClick={onClose}>
       <div
+        ref={frameRef}
         className="lightbox-frame"
         role="dialog"
         aria-modal="true"
@@ -32,7 +21,6 @@ export function Lightbox({ photo, onClose }: { photo: GalleryPhotoDto; onClose: 
         onClick={(e) => e.stopPropagation()}
       >
         <button
-          ref={closeButtonRef}
           type="button"
           className="notice-modal-close lightbox-close"
           onClick={onClose}
@@ -57,7 +45,7 @@ export function GalleryPage() {
       <SiteHeader />
       <SubpageHero title="Photo Gallery" tagline="Moments from campus life — events, classrooms, sports day, and more." />
 
-      <main className="school-container subpage-main">
+      <main id="main-content" tabIndex={-1} className="school-container subpage-main">
         {site.isLoading && <p className="empty-search">Loading photos…</p>}
         {!site.isLoading && gallery.length === 0 && (
           <p className="empty-search">No photos published yet — check back soon.</p>

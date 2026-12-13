@@ -45,7 +45,7 @@ export function AboutPage() {
         tagline={profile?.tagline ?? "Learn, Grow, Build a Better Tomorrow — the story, culture, and people behind our school."}
       />
 
-      <main className="school-container subpage-main">
+      <main id="main-content" tabIndex={-1} className="school-container subpage-main">
         <div className="about-layout">
           <div className="subpage-content">
             <section className="subpage-section">
