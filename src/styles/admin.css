@@ -835,3 +835,17 @@ td { padding-top: 8px; padding-bottom: 8px; }
   .salary-row .num { text-align: left; }
   .salary-row > button { grid-column: 3; }
 }
+
+/* Table pager (same rules as the admin table-controls work). */
+.table-pager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 17px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 13px; }
+.table-pager-controls { display: flex; align-items: center; gap: 10px; }
+.table-pager-controls button { height: 32px; width: 32px; }
+.table-pager-size { flex-direction: row; align-items: center; gap: 8px; font-size: 13px; }
+.table-pager-size select { width: auto; height: 32px; padding: 0 8px; }
+
+/* Table pager (Finance Overview "Students with dues"). */
+.table-pager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 17px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 13px; }
+.table-pager-controls { display: flex; align-items: center; gap: 10px; }
+.table-pager-controls button { height: 32px; width: 32px; }
+.table-pager-size { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; }
+.table-pager-size select { width: auto; height: 32px; padding: 0 8px; }
