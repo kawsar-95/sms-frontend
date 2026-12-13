@@ -48,7 +48,7 @@
 .stat-blue { background: color-mix(in oklab, var(--blue) 15%, var(--panel)); }
 .stat-top { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
 .stat-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in oklab, var(--icon-color) 20%, var(--panel)); }
-.stat .stat-icon { color: var(--icon-color); }
+.stat .stat-icon { display: grid; margin: 0; color: var(--icon-color); } /* beats ".stat span { display:block }", which pinned the icon to the top of its circle */
 .stat-icon svg { width: 19px; height: 19px; }
 .stat-icon-teal { --icon-color: var(--teal); }
 .stat-icon-orange { --icon-color: var(--orange); }
@@ -667,7 +667,7 @@ input[type="file"]::file-selector-button:hover, input[type="file"]::-webkit-file
 .topbar-icon-button { position: relative; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--border); border-radius: 50%; background: var(--panel); color: var(--muted-foreground); }
 .topbar-icon-button:hover { color: var(--foreground); }
 .topbar-icon-button svg { width: 18px; height: 18px; }
-.topbar-badge { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 999px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; }
+.topbar-badge { position: absolute; top: -5px; right: -5px; box-shadow: 0 0 0 2px var(--background); display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 999px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; }
 .topbar-clock { display: flex; align-items: center; gap: 8px; padding: 0 16px; height: 42px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: var(--muted-foreground); white-space: nowrap; }
 .topbar-clock svg { width: 16px; height: 16px; }
 .topbar-clock strong { display: block; color: var(--foreground); font-size: 12px; font-weight: 600; }

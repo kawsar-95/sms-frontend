@@ -25,17 +25,20 @@ import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle } from "@
 const DONUT_COLORS = ["var(--teal)", "var(--blue)", "var(--purple)", "var(--orange)", "var(--pink)", "var(--lime)"];
 
 function Sparkline({ data, color }: { data: Array<{ v: number }>; color: string }) {
+  // `color` is a CSS variable like "var(--orange)"; that isn't a valid element id, so
+  // url(#spark-var(--orange)) never resolved and the area fell back to a grey fill.
+  const gradientId = `spark-${color.replace(/[^a-zA-Z0-9]+/g, "-")}`;
   return (
     <div className="stat-spark">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data}>
           <defs>
-            <linearGradient id={`spark-${color}`} x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={color} stopOpacity={0.45} />
               <stop offset="100%" stopColor={color} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <Area type="monotone" dataKey="v" stroke={color} strokeWidth={1.8} fill={`url(#spark-${color})`} isAnimationActive={false} />
+          <Area type="monotone" dataKey="v" stroke={color} strokeWidth={1.8} fill={`url(#${gradientId})`} isAnimationActive={false} />
         </AreaChart>
       </ResponsiveContainer>
     </div>
