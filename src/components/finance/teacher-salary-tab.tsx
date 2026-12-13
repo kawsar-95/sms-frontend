@@ -25,6 +25,7 @@ import { Badge, Panel } from "@/components/dashboard-ui";
 import { PrintableSheet } from "@/components/printable-sheet";
 import { SalaryReceiptDialog } from "./salary-receipt-dialog";
 import { ApiError } from "@/lib/api";
+import { VoidReasonDialog } from "@/components/finance/void-reason-dialog";
 import { exportStyledExcel } from "@/lib/excel-export";
 import { fetchTeachers, type TeacherDto } from "@/lib/teachers-api";
 import { fetchSubjectCatalog } from "@/lib/subjects-catalog-api";
@@ -195,24 +196,23 @@ function SalaryDetailDialog({ id, onClose }: { id: number; onClose: () => void }
       toast.error(error instanceof ApiError ? error.message : "Couldn't record payment"),
   });
 
+  const [voidTarget, setVoidTarget] = useState<number | null>(null);
+
   const voidPayment = useMutation({
-    mutationFn: (paymentId: number) => {
-      const reason = window.prompt("Reason for voiding this payment?");
-      if (!reason || reason.trim().length < 3) throw new Error("cancelled");
-      return voidSalaryPayment(paymentId, reason);
-    },
+    mutationFn: ({ paymentId, reason }: { paymentId: number; reason: string }) =>
+      voidSalaryPayment(paymentId, reason),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["teacher-salary", id] });
       queryClient.invalidateQueries({ queryKey: ["teacher-salaries"] });
       toast.success("Payment voided");
+      setVoidTarget(null);
     },
-    onError: (error) => {
-      if (error instanceof Error && error.message === "cancelled") return;
-      toast.error(error instanceof ApiError ? error.message : "Couldn't void payment");
-    },
+    onError: (error) =>
+      toast.error(error instanceof ApiError ? error.message : "Couldn't void payment"),
   });
 
   return (
+    <>
     <Dialog open onOpenChange={(v) => !v && onClose()}>
       <DialogContent style={{ maxHeight: "85vh", overflowY: "auto" }}>
         {d && (
@@ -299,7 +299,7 @@ function SalaryDetailDialog({ id, onClose }: { id: number; onClose: () => void }
                             Receipt
                           </Button>
                         )}
-                        <Button size="sm" variant="ghost" onClick={() => voidPayment.mutate(p.id)}>
+                        <Button size="sm" variant="ghost" onClick={() => setVoidTarget(p.id)}>
                           Void
                         </Button>
                       </div>
@@ -380,6 +380,17 @@ function SalaryDetailDialog({ id, onClose }: { id: number; onClose: () => void }
           ) : null;
         })()}
     </Dialog>
+    {voidTarget !== null && (
+      <VoidReasonDialog
+        title="Void this payment?"
+        description="The payment is reversed. Enter a reason for the record."
+        confirmLabel="Void payment"
+        pending={voidPayment.isPending}
+        onCancel={() => setVoidTarget(null)}
+        onConfirm={(reason) => voidPayment.mutate({ paymentId: voidTarget, reason })}
+      />
+    )}
+    </>
   );
 }
 

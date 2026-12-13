@@ -24,6 +24,7 @@ import {
   type PaymentMethod,
 } from "@/lib/finance-api";
 import { ApiError } from "@/lib/api";
+import { VoidReasonDialog } from "@/components/finance/void-reason-dialog";
 import { localDateString } from "@/lib/utils";
 
 function money(n: number) {
@@ -157,41 +158,35 @@ function ExpenseDetailDialog({ id, onClose }: { id: number; onClose: () => void 
       toast.error(error instanceof ApiError ? error.message : "Couldn't record payment"),
   });
 
+  const [voidTarget, setVoidTarget] = useState<{ kind: "payment"; id: number } | { kind: "bill" } | null>(null);
+
   const voidPayment = useMutation({
-    mutationFn: (paymentId: number) => {
-      const reason = window.prompt("Reason for voiding this payment?");
-      if (!reason || reason.trim().length < 3) throw new Error("cancelled");
-      return voidExpensePayment(paymentId, reason);
-    },
+    mutationFn: ({ paymentId, reason }: { paymentId: number; reason: string }) =>
+      voidExpensePayment(paymentId, reason),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["expense", id] });
       queryClient.invalidateQueries({ queryKey: ["expenses"] });
       toast.success("Payment voided");
+      setVoidTarget(null);
     },
-    onError: (error) => {
-      if (error instanceof Error && error.message === "cancelled") return;
-      toast.error(error instanceof ApiError ? error.message : "Couldn't void payment");
-    },
+    onError: (error) =>
+      toast.error(error instanceof ApiError ? error.message : "Couldn't void payment"),
   });
 
   const voidWhole = useMutation({
-    mutationFn: () => {
-      const reason = window.prompt("Reason for voiding this expense bill?");
-      if (!reason || reason.trim().length < 3) throw new Error("cancelled");
-      return voidExpense(id, reason);
-    },
+    mutationFn: (reason: string) => voidExpense(id, reason),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["expenses"] });
       toast.success("Expense voided");
+      setVoidTarget(null);
       onClose();
     },
-    onError: (error) => {
-      if (error instanceof Error && error.message === "cancelled") return;
-      toast.error(error instanceof ApiError ? error.message : "Couldn't void expense");
-    },
+    onError: (error) =>
+      toast.error(error instanceof ApiError ? error.message : "Couldn't void expense"),
   });
 
   return (
+    <>
     <Dialog open onOpenChange={(v) => !v && onClose()}>
       <DialogContent style={{ maxHeight: "85vh", overflowY: "auto" }}>
         {d && (
@@ -272,7 +267,7 @@ function ExpenseDetailDialog({ id, onClose }: { id: number; onClose: () => void 
                     ) : (
                       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                         <Badge tone="green">Completed</Badge>
-                        <Button size="sm" variant="ghost" onClick={() => voidPayment.mutate(p.id)}>
+                        <Button size="sm" variant="ghost" onClick={() => setVoidTarget({ kind: "payment", id: p.id })}>
                           Void
                         </Button>
                       </div>
@@ -342,7 +337,7 @@ function ExpenseDetailDialog({ id, onClose }: { id: number; onClose: () => void 
               <Button type="button" variant="outline" onClick={onClose}>
                 Close
               </Button>
-              <Button type="button" variant="ghost" onClick={() => voidWhole.mutate()}>
+              <Button type="button" variant="ghost" onClick={() => setVoidTarget({ kind: "bill" })}>
                 Void this bill
               </Button>
             </div>
@@ -350,6 +345,21 @@ function ExpenseDetailDialog({ id, onClose }: { id: number; onClose: () => void 
         )}
       </DialogContent>
     </Dialog>
+    {voidTarget && (
+      <VoidReasonDialog
+        title={voidTarget.kind === "bill" ? "Void this expense bill?" : "Void this payment?"}
+        description={voidTarget.kind === "bill" ? "The whole bill is cancelled. Enter a reason for the record." : "The payment is reversed. Enter a reason for the record."}
+        confirmLabel={voidTarget.kind === "bill" ? "Void bill" : "Void payment"}
+        pending={voidPayment.isPending || voidWhole.isPending}
+        onCancel={() => setVoidTarget(null)}
+        onConfirm={(reason) =>
+          voidTarget.kind === "bill"
+            ? voidWhole.mutate(reason)
+            : voidPayment.mutate({ paymentId: voidTarget.id, reason })
+        }
+      />
+    )}
+    </>
   );
 }
 
