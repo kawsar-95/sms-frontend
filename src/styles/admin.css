@@ -809,9 +809,7 @@ td { padding-top: 8px; padding-bottom: 8px; }
 @media (max-width: 480px) { .two-fields.even { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .student-form [style*="repeat(3"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 
-/* Checkboxes and radios.
-   The global `input { height: var(--h-control) }` made every checkbox 36px tall, and the global
-   `label { justify-content: flex-end }` pushed "checkbox + text" to the far end of its cell, so
-   boxes in a grid (e.g. the Teacher dialog's subject list) sat at ragged x-positions. */
-input[type="checkbox"], input[type="radio"] { flex: none; width: 16px; height: 16px; min-height: 0; padding: 0; margin: 0; accent-color: var(--gold); }
-label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; }
+/* Enter marks: Subject / Section / Add subject share one baseline and one height. */
+.marks-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 16px 17px; }
+.marks-toolbar > button { height: var(--h-control); }
+.marks-toolbar-note { display: flex; align-items: center; height: var(--h-control); font-size: 12px; color: var(--muted-foreground); }
