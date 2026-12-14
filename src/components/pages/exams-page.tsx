@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -611,12 +611,14 @@ function MarksEntryGrid({
   className,
   lockedSectionId,
   lockedSectionName,
+  footerNote,
 }: {
   examId: number;
   classId: number;
   className: string;
   lockedSectionId: number | null;
   lockedSectionName: string | null;
+  footerNote?: ReactNode;
 }) {
   const queryClient = useQueryClient();
   const [subjectId, setSubjectId] = useState<number | "">("");
@@ -861,7 +863,7 @@ function MarksEntryGrid({
       )}
 
       <div className="results-footer">
-        <div />
+        <div>{footerNote}</div>
         <Button disabled={save.isPending || subjectId === ""} onClick={() => save.mutate()}>
           {save.isPending ? "Saving…" : "Save marks"}
         </Button>
@@ -1156,16 +1158,14 @@ export function ExamsPage() {
         )}
 
         {!selectedExam.publishedAt && (
-          <>
-            <MarksEntryGrid
-              examId={selectedExam.id}
-              classId={selectedExam.classId}
-              className={selectedExam.classEntity.name}
-              lockedSectionId={selectedExam.sectionId}
-              lockedSectionName={selectedExam.section?.name ?? null}
-            />
-            <div className="results-footer">
-              <div>
+          <MarksEntryGrid
+            examId={selectedExam.id}
+            classId={selectedExam.classId}
+            className={selectedExam.classEntity.name}
+            lockedSectionId={selectedExam.sectionId}
+            lockedSectionName={selectedExam.section?.name ?? null}
+            footerNote={
+              <>
                 {totalSubjects === 0 && (
                   <span className="muted-cell" style={{ fontSize: 12 }}>
                     Add a subject above before marks can be entered
@@ -1183,9 +1183,9 @@ export function ExamsPage() {
                     All marks entered — publish this exam from its ⋯ menu on the exams list
                   </span>
                 )}
-              </div>
-            </div>
-          </>
+              </>
+            }
+          />
         )}
       </>
     );

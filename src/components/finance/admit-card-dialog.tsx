@@ -164,9 +164,7 @@ export function AdmitCardDialog({
                   </span>
                   <div>
                     <span>Class:</span>
-                    <strong>
-                      {student.classEntity.name} &middot; {student.section.name}
-                    </strong>
+                    <strong>{student.classEntity.name}</strong>
                   </div>
                 </div>
                 <div className="ac-info-row">

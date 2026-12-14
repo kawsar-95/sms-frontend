@@ -379,15 +379,7 @@ export function ExpensesTab() {
   return (
     <>
       <Panel>
-        <div
-          style={{
-            padding: 16,
-            display: "flex",
-            gap: 12,
-            alignItems: "flex-end",
-            flexWrap: "wrap",
-          }}
-        >
+        <div className="expenses-filter-bar">
           <label>
             From
             <DateInput value={from} onChange={(e) => setFrom(e.target.value)} />
@@ -396,8 +388,9 @@ export function ExpensesTab() {
             To
             <DateInput value={to} onChange={(e) => setTo(e.target.value)} />
           </label>
-          <div style={{ flex: 1 }} />
-          <AddExpenseDialog />
+          <div className="expenses-filter-action">
+            <AddExpenseDialog />
+          </div>
         </div>
       </Panel>
 

@@ -669,50 +669,75 @@ function ClassCard({
     queryKey: ["subjects", classItem.id],
     queryFn: () => fetchSubjects(classItem.id),
   });
+  const subjectList = subjects.data ?? [];
 
   return (
     <Panel className={`class-card class-${tone}`}>
-      <Button
-        size="icon"
-        variant="outline"
-        className="class-card-edit-btn"
-        title={`Edit ${classItem.name}`}
-        onClick={onEdit}
-      >
-        <Pencil size={14} />
-      </Button>
-      <div>
-        <h2>{classItem.name}</h2>
-        <span className="mono">{classItem.studentCount} students</span>
+      <div className="class-card-head">
+        <div className="class-card-title">
+          <h2>{classItem.name}</h2>
+          <span className="class-card-count mono">
+            {classItem.studentCount} {classItem.studentCount === 1 ? "student" : "students"}
+          </span>
+        </div>
+        <Button
+          size="icon"
+          variant="outline"
+          className="class-card-edit-btn"
+          title={`Edit ${classItem.name}`}
+          aria-label={`Edit ${classItem.name}`}
+          onClick={onEdit}
+        >
+          <Pencil size={14} />
+        </Button>
       </div>
-      <p>
-        {classItem.sections.map((s) => (
-          <Badge key={s.id} tone={s.name === "RUP" ? "amber" : "teal"}>
-            {s.name} · {s.studentCount ?? 0}
-          </Badge>
-        ))}
-      </p>
-      <div style={{ marginTop: 10 }}>
-        <span className="muted-cell" style={{ fontSize: 12 }}>
-          Subjects
-        </span>
-        <p style={{ margin: "6px 0 0" }}>
-          {!subjects.isLoading && subjects.data?.length === 0 && (
+
+      <div className="class-card-block">
+        <div className="class-card-label">
+          <span>Sections</span>
+          <small>{classItem.sections.length}</small>
+        </div>
+        <div className="class-card-chips">
+          {classItem.sections.length === 0 && (
+            <span className="muted-cell" style={{ fontSize: 12 }}>
+              No sections
+            </span>
+          )}
+          {classItem.sections.map((s) => (
+            <span key={s.id} className="class-section-chip">
+              <strong>{s.name}</strong>
+              <em>{s.studentCount ?? 0}</em>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="class-card-block class-card-subjects">
+        <div className="class-card-label">
+          <span>Subjects</span>
+          <small>{subjectList.length}</small>
+        </div>
+        <div className="class-card-chips">
+          {!subjects.isLoading && subjectList.length === 0 && (
             <span className="muted-cell" style={{ fontSize: 12 }}>
               None yet
             </span>
           )}
-          {subjects.data?.map((subject) => (
-            <Badge key={subject.id} tone="purple">
-              {subject.name} · {subject.fullMarks}
-            </Badge>
+          {subjectList.map((subject) => (
+            <span key={subject.id} className="class-subject-chip">
+              <span>{subject.name}</span>
+              <b>{subject.fullMarks}</b>
+            </span>
           ))}
-        </p>
+        </div>
       </div>
-      <div style={{ marginTop: 10 }}>
-        <span className="muted-cell" style={{ fontSize: 12 }}>
-          Tutorial {classItem.tutorialWeightPercent}% / Final {classItem.finalWeightPercent}%
-        </span>
+
+      <div className="class-card-footer">
+        <span>Result weighting</span>
+        <div className="class-weight-pills">
+          <span className="class-weight-pill">Tutorial {classItem.tutorialWeightPercent}%</span>
+          <span className="class-weight-pill">Final {classItem.finalWeightPercent}%</span>
+        </div>
       </div>
     </Panel>
   );

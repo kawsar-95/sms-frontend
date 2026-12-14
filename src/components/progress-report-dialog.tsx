@@ -132,7 +132,7 @@ export function ProgressReportDialog({
                   </p>
                 </div>
                 <span className="pr-chip">
-                  Class: {data.className} • Roll: {data.roll}
+                  {data.className} • Roll: {data.roll}
                 </span>
               </div>
 

@@ -184,7 +184,7 @@ export async function downloadProgressReportPdf(
     }
   }
 
-  const chipLabel = `Class: ${report.className} - Roll: ${report.roll}`;
+  const chipLabel = `${report.className} • Roll: ${report.roll}`;
   const chipWidth = doc.getTextWidth(chipLabel) + 10;
   if (logoDataUrl) {
     try {
@@ -315,7 +315,9 @@ export async function downloadProgressReportPdf(
   // Main subject table — Full/T1/T2/1st Semester/Total/Highest/Grade
   // Point/Letter Grade. GPA and Position live in the boxes above instead
   // of as table columns (they're once-per-student, not once-per-subject).
-  const subjectCols = [60, 20, 18, 18, 22, 24, 22, 22, 26];
+  // Sum equals `width` (267mm) so the table right edge matches the summary
+  // cards, header rule, and Grand Total Summary row above and below it.
+  const subjectCols = [75, 22, 20, 20, 26, 28, 24, 24, 28];
   const headerRowHeight = 9;
   const dataRowHeight = 9;
   drawRow(
@@ -374,9 +376,14 @@ export async function downloadProgressReportPdf(
   drawGridLines(doc, left, y, headerRowHeight, 1, subjectCols);
   drawGridLines(doc, left, y + headerRowHeight, dataRowHeight, report.subjects.length, subjectCols);
 
-  // Grand total summary row.
+  // Grand total summary row — enclosed in the same outer border and aligned
+  // to the exact subjectCols above.
+  const summaryH = dataRowHeight + 2;
   doc.setFillColor(245, 245, 245);
-  doc.rect(left, rowY, width, dataRowHeight + 2, "F");
+  doc.rect(left, rowY, width, summaryH, "F");
+  doc.setDrawColor(200, 200, 200);
+  doc.setLineWidth(0.15);
+  doc.rect(left, rowY, width, summaryH, "S");
   doc.setDrawColor(180, 180, 180);
   doc.setLineWidth(0.3);
   doc.line(left, rowY, right, rowY);
@@ -389,38 +396,40 @@ export async function downloadProgressReportPdf(
     ["Grand Total Summary", String(report.totalFullMarks)],
     { bold: true, fontSize: 9 },
   );
-  const obtainedX = left + subjectCols.slice(0, 4).reduce((a, b) => a + b, 0);
-  drawRow(doc, obtainedX, rowY + 1, dataRowHeight, [subjectCols[4]! + 6], ["Total Obtained:"], {
+  const col4X = left + subjectCols.slice(0, 4).reduce((a, b) => a + b, 0);
+  const col5X = col4X + subjectCols[4]!;
+  drawRow(doc, col4X, rowY + 1, dataRowHeight, [subjectCols[4]!], ["Total Obtained:"], {
     fontSize: 8,
     color: MUTED,
   });
   drawRow(
     doc,
-    obtainedX + subjectCols[4]! + 6,
+    col5X,
     rowY + 1,
     dataRowHeight,
-    [subjectCols[5]! - 6],
+    [subjectCols[5]!],
     [String(report.totalObtained)],
     { bold: true, fontSize: 9, color: [20, 120, 85] },
   );
-  const gpaLabelX = left + subjectCols.slice(0, 6).reduce((a, b) => a + b, 0);
-  drawRow(doc, gpaLabelX, rowY + 1, dataRowHeight, [subjectCols[6]! + subjectCols[7]!], ["Overall GPA:"], {
+  const col6X = col5X + subjectCols[5]!;
+  const col7X = col6X + subjectCols[6]!;
+  drawRow(doc, col6X, rowY + 1, dataRowHeight, [subjectCols[6]!], ["Overall GPA:"], {
     fontSize: 8,
     color: MUTED,
   });
   drawRow(
     doc,
-    gpaLabelX + subjectCols[6]! + subjectCols[7]! - 20,
+    col7X,
     rowY + 1,
     dataRowHeight,
-    [subjectCols[8]! + 20],
+    [subjectCols[7]! + subjectCols[8]!],
     [`${report.gpa.toFixed(2)} (${report.letterGrade})`],
     { bold: true, fontSize: 9, color: [20, 120, 85] },
   );
-  rowY += dataRowHeight + 2;
+  rowY += summaryH;
   y = rowY + 16;
 
-  // Signature lines.
+  // Signature lines — labels centered under each line to match the on-screen preview.
   const sigWidth = (width - 20) / 3;
   [
     ["Class Teacher's Signature", left],
@@ -433,7 +442,7 @@ export async function downloadProgressReportPdf(
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.5);
     doc.setTextColor(...MUTED);
-    doc.text(label as string, x as number, y + 5);
+    doc.text(label as string, (x as number) + sigWidth / 2, y + 5, { align: "center" });
   });
   doc.setTextColor(0, 0, 0);
 

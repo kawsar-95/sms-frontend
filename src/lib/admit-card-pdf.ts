@@ -230,7 +230,7 @@ export async function downloadAdmitCardPdf(
   const rows: [string, string][] = [
     ["Student's Name:", data.studentName],
     ["Roll No:", String(data.roll)],
-    ["Class:", `${data.className} · ${data.sectionName}`],
+    ["Class:", data.className],
     ["Section:", data.sectionName],
   ];
   rows.forEach(([label, value], i) => {
@@ -288,8 +288,8 @@ export async function downloadAdmitCardPdf(
   doc.line(right - 38, y, right - 8, y);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7.5);
-  doc.text("Class Teacher", left + 8, y + 4.5);
-  doc.text("Head Teacher", right - 38, y + 4.5);
+  doc.text("Class Teacher", left + 23, y + 4.5, { align: "center" });
+  doc.text("Head Teacher", right - 23, y + 4.5, { align: "center" });
 
   try {
     const qrDataUrl = await QRCode.toDataURL(admitCardQrPayload(data), {

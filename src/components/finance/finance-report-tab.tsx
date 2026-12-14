@@ -88,15 +88,7 @@ export function FinanceReportTab() {
   return (
     <>
       <Panel>
-        <div
-          style={{
-            padding: 16,
-            display: "flex",
-            gap: 12,
-            alignItems: "flex-end",
-            flexWrap: "wrap",
-          }}
-        >
+        <div className="finance-filter-bar">
           <label>
             From
             <DateInput value={from} onChange={(e) => setFrom(e.target.value)} />
@@ -105,7 +97,7 @@ export function FinanceReportTab() {
             To
             <DateInput value={to} onChange={(e) => setTo(e.target.value)} />
           </label>
-          <label style={{ minWidth: 180 }}>
+          <label>
             Class
             <select
               value={classId}

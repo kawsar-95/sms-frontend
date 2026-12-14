@@ -25,6 +25,25 @@ export function SchoolApp() {
   const [page, setPage] = useState<Page>("dashboard");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("aphs_sidebar_collapsed") === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("aphs_sidebar_collapsed", String(next));
+      } catch {
+        // Ignore storage failures
+      }
+      return next;
+    });
+  };
 
   // Backend guards are the real security boundary (every endpoint checks
   // role independently) — this just keeps a role from landing on, or being
@@ -68,14 +87,20 @@ export function SchoolApp() {
   };
 
   return (
-    <div className="school-shell">
-      <Sidebar page={page} setPage={setPage} mobileOpen={mobileOpen} closeMobile={() => setMobileOpen(false)} />
+    <div className={`school-shell${collapsed ? " sidebar-collapsed" : ""}`}>
+      <Sidebar
+        page={page}
+        setPage={setPage}
+        mobileOpen={mobileOpen}
+        closeMobile={() => setMobileOpen(false)}
+        collapsed={collapsed}
+      />
       {mobileOpen && <div className="mobile-backdrop" onClick={() => setMobileOpen(false)} />}
       <main className="main-content">
         <Button className="menu-button" size="icon" variant="outline" onClick={() => setMobileOpen(true)} aria-label="Open menu">
           <Menu />
         </Button>
-        <Topbar />
+        <Topbar collapsed={collapsed} onToggleCollapse={toggleCollapsed} />
         {content[page]}
       </main>
       <AddStudentDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />

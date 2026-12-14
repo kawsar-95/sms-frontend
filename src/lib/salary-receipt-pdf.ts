@@ -181,8 +181,10 @@ async function drawCopy(
     ["Designation", designation],
     ["Date", payment.paidAt],
   ];
-  // The name column is wider than the rest so a long name stays on one line.
-  const colWs = [0.4, 0.25, 0.15, 0.2].map((f) => f * (width - 8));
+  // The name and designation columns share the bulk of the width so multi-
+  // subject designations don't truncate after the first word, while Employee
+  // ID (T-0001) and Date (YYYY-MM-DD) only need compact widths.
+  const colWs = [0.32, 0.16, 0.34, 0.18].map((f) => f * (width - 8));
   infoItems.forEach(([label, value], i) => {
     const colX = left + 4 + colWs.slice(0, i).reduce((a, b) => a + b, 0);
     const colW = colWs[i] ?? 0;

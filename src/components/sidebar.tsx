@@ -162,11 +162,13 @@ export function Sidebar({
   setPage,
   mobileOpen,
   closeMobile,
+  collapsed = false,
 }: {
   page: Page;
   setPage: (p: Page) => void;
   mobileOpen: boolean;
   closeMobile: () => void;
+  collapsed?: boolean;
 }) {
   const { user, logout } = useAuth();
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
@@ -175,12 +177,12 @@ export function Sidebar({
   let previousGroup = "";
 
   return (
-    <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}>
+    <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}${collapsed ? " sidebar-is-collapsed" : ""}`}>
       <div className="brand">
         <img src="/logo.jpeg" alt="APHS logo" />
-        <div>
+        <div className="brand-text">
           <strong>APHS</strong>
-          <small>Agradoot Preparatory and High School</small>
+          <small>Admin Portal</small>
         </div>
         <Button className="mobile-close" size="icon" variant="ghost" onClick={closeMobile} aria-label="Close menu">
           <X />
@@ -201,6 +203,8 @@ export function Sidebar({
                   closeMobile();
                 }}
                 className={page === item.id ? "nav-button active" : "nav-button"}
+                title={collapsed ? item.label : undefined}
+                aria-label={collapsed ? item.label : undefined}
               >
                 <Icon />
                 <span>{item.label}</span>
@@ -211,7 +215,9 @@ export function Sidebar({
       </nav>
       <div className="account">
         <div>
-          <span className="avatar avatar-0">{user ? initials(user.name) : "?"}</span>
+          <span className="avatar avatar-0" title={user ? `${user.name} (${roleLabel})` : undefined}>
+            {user ? initials(user.name) : "?"}
+          </span>
           <p>
             <strong>{user?.name ?? "—"}</strong>
             <small>{roleLabel}</small>

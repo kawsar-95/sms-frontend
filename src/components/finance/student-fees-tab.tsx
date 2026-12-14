@@ -1074,14 +1074,8 @@ export function StudentFeesTab() {
       </div>
 
       <Panel>
-        <div style={{ padding: 16, display: "grid", gap: 14 }}>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-              gap: 12,
-            }}
-          >
+        <div className="student-fees-filters">
+          <div className="student-fees-filter-grid">
             <label>
               Fee Type
               <select
@@ -1145,16 +1139,14 @@ export function StudentFeesTab() {
                 ))}
               </select>
             </label>
-            <div className="two-fields">
-              <label>
-                From
-                <DateInput value={filters.from} onChange={(e) => updateFilters({ from: e.target.value })} />
-              </label>
-              <label>
-                To
-                <DateInput value={filters.to} onChange={(e) => updateFilters({ to: e.target.value })} />
-              </label>
-            </div>
+            <label>
+              From
+              <DateInput value={filters.from} onChange={(e) => updateFilters({ from: e.target.value })} />
+            </label>
+            <label>
+              To
+              <DateInput value={filters.to} onChange={(e) => updateFilters({ to: e.target.value })} />
+            </label>
           </div>
           <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
             <div className="search-input" style={{ flex: 1, minWidth: 220 }}>
@@ -1173,22 +1165,28 @@ export function StudentFeesTab() {
       </Panel>
 
       <Panel>
-        <div style={{ padding: 16, display: "flex", justifyContent: "flex-end", gap: 8, flexWrap: "wrap" }}>
-          <Button size="sm" variant="outline" onClick={handleExport} disabled={feeRows.length === 0}>
-            <Download size={14} />
-            Export Excel
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => window.print()}
-            disabled={feeRows.length === 0}
-          >
-            <Printer size={14} />
-            Print
-          </Button>
-          <FeeTypeSettingsDialog />
-          <BillFeeDialog />
+        <div className="panel-title">
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <h2>Student fee bills</h2>
+            <Badge tone="teal">{total} {total === 1 ? "record" : "records"}</Badge>
+          </div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <Button size="sm" variant="outline" onClick={handleExport} disabled={feeRows.length === 0}>
+              <Download size={14} />
+              Export Excel
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => window.print()}
+              disabled={feeRows.length === 0}
+            >
+              <Printer size={14} />
+              Print
+            </Button>
+            <FeeTypeSettingsDialog />
+            <BillFeeDialog />
+          </div>
         </div>
         <DataTable
           headers={[

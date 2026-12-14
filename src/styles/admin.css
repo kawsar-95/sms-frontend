@@ -708,7 +708,7 @@ input[type="file"]::file-selector-button:hover, input[type="file"]::-webkit-file
   .school-shell, .main-content { min-height: 100vh; }
   .sidebar { transform: translateX(-100%); transition: transform .2s ease; height: 100vh; }.sidebar-open { transform: translateX(0); }.mobile-close { display: inline-flex; margin-left: auto; }.mobile-backdrop { display: block; position: fixed; inset: 0; z-index: 30; background: oklch(0.15 0.02 265 / 55%); }
   .main-content { margin-left: 0; padding: 18px 14px 28px; }.menu-button { display: inline-flex; margin-bottom: 12px; }.page-heading { align-items: flex-start; }.page-heading h1 { font-size: 20px; }.page-heading p { max-width: 430px; line-height: 1.5; }.page-heading > button { flex: none; }
-  .stat-grid, .class-grid { grid-template-columns: 1fr; }.filters { grid-template-columns: 1fr; }.results-footer { align-items: stretch; flex-direction: column; }.results-footer > div { flex-wrap: wrap; }.results-footer button { width: 100%; }.two-fields { grid-template-columns: 1fr; }
+  .stat-grid, .class-grid { grid-template-columns: 1fr; }.filters { grid-template-columns: 1fr; }.results-footer { align-items: stretch; flex-direction: column; }.results-footer > div { flex-wrap: wrap; justify-content: space-between; }.results-footer > button { width: 100%; }.two-fields { grid-template-columns: 1fr; }
 }
 
 /* ---- Design tokens + consistency pass ------------------------------------
@@ -813,3 +813,229 @@ td { padding-top: 8px; padding-bottom: 8px; }
 .marks-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 16px 17px; }
 .marks-toolbar > button { height: var(--h-control); }
 .marks-toolbar-note { display: flex; align-items: center; height: var(--h-control); font-size: 12px; color: var(--muted-foreground); }
+
+/* Checkboxes and radios.
+   The global `input { height: var(--h-control) }` made every checkbox 36px tall, and the global
+   `label { justify-content: flex-end }` pushed "checkbox + text" to the far end of its cell, so
+   boxes in a grid (e.g. the Teacher dialog's subject list) sat at ragged x-positions. */
+input[type="checkbox"], input[type="radio"] { flex: none; width: 16px; height: 16px; min-height: 0; padding: 0; margin: 0; accent-color: var(--gold); }
+label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; }
+
+/* Teacher Salary filters: search + two selects share one row; they wrap on narrow screens.
+   Selects are width:100% globally, which stacked each one on its own full-width line. */
+.salary-filters { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 12px; margin-bottom: 12px; }
+.salary-filters .search-input { flex: 1 1 240px; min-width: 0; }
+.salary-filters select { width: auto; flex: 0 1 180px; min-width: 140px; }
+@media (max-width: 600px) {
+  .salary-filters select { flex: 1 1 140px; }
+}
+
+/* Teacher Salary list: one compact line per teacher, columns aligned like a table. */
+.salary-head, .salary-row { display: grid; grid-template-columns: minmax(180px, 2.2fr) 1fr 1fr 1fr minmax(120px, 1.4fr) 120px 96px; align-items: center; column-gap: 16px; padding: 12px 16px; }
+.salary-head { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted-foreground); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding-top: 8px; padding-bottom: 8px; background: color-mix(in oklab, var(--foreground) 3%, transparent); }
+.salary-row { font-size: 13px; }
+.salary-head .num, .salary-row .num { text-align: right; font-variant-numeric: tabular-nums; }
+.salary-teacher { display: grid; gap: 2px; min-width: 0; }
+.salary-teacher span { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.salary-due { font-weight: 600; color: var(--red); }
+.salary-progress { display: flex; align-items: center; gap: 8px; }
+.salary-progress .progress-track { flex: 1; }
+.salary-progress small { width: 32px; text-align: right; font-size: 12px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.salary-row > button { justify-self: end; }
+@media (max-width: 900px) {
+  .salary-head { display: none; }
+  .salary-row { grid-template-columns: 1fr 1fr 1fr; row-gap: 8px; }
+  .salary-teacher, .salary-progress { grid-column: 1 / -1; }
+  .salary-row .num::before { content: attr(data-label) ": "; color: var(--muted-foreground); font-size: 12px; }
+  .salary-row .num { text-align: left; }
+  .salary-row > button { grid-column: 3; }
+}
+@media (max-width: 480px) {
+  .salary-row { grid-template-columns: 1fr 1fr; }
+  .salary-row > button { grid-column: 2; }
+}
+
+/* Panel title bars with multiple controls wrap cleanly on narrow viewports. */
+.panel-title { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+.panel-title > div { flex-wrap: wrap; }
+
+/* Table pager (Students, Teachers, Finance Overview "Students with dues"). */
+.table-pager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 17px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 13px; }
+.table-pager-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.table-pager-controls button { height: 32px; width: 32px; }
+.table-pager-size { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; }
+.table-pager-size select { width: auto; height: 32px; padding: 0 28px 0 10px; background-position: right 8px center; }
+@media (max-width: 520px) {
+  .table-pager { gap: 10px; }
+  .table-pager-controls { width: 100%; justify-content: space-between; }
+}
+
+/* Collapsible desktop sidebar — matches the reference enterprise sidebar:
+   continuous green brand header in the sidebar, and the PanelLeftClose /
+   PanelLeftOpen toggle button + vertical divider on the far-left of the
+   white topbar in the main content area. */
+.brand { min-height: 60px; padding: 14px 16px; align-items: center; background: transparent; border-bottom: 1px solid color-mix(in oklab, white 12%, transparent); }
+.brand strong { color: var(--chrome-foreground); }
+.brand small { color: var(--chrome-muted); }
+.brand-text { flex: 1; min-width: 0; }
+.topbar { padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.sidebar-collapse-btn { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--foreground); transition: background .15s ease, color .15s ease; }
+.sidebar-collapse-btn:hover { background: color-mix(in oklab, var(--foreground) 7%, transparent); }
+.sidebar-collapse-btn svg { width: 18px; height: 18px; }
+.topbar-divider { width: 1px; height: 18px; background: var(--border); flex: none; }
+@media (min-width: 721px) {
+  .sidebar, .main-content { transition: width .18s ease, margin-left .18s ease; }
+  .sidebar-collapsed .sidebar { width: 64px; }
+  .sidebar-collapsed .main-content { margin-left: 64px; }
+  .sidebar-collapsed .brand { justify-content: center; padding: 14px 8px; }
+  .sidebar-collapsed .brand > img { width: 34px; height: 34px; }
+  .sidebar-collapsed .brand-text { display: none; }
+  .sidebar-collapsed .sidebar nav { padding: 8px; scrollbar-width: none; }
+  .sidebar-collapsed .sidebar nav::-webkit-scrollbar { display: none; }
+  .sidebar-collapsed .nav-group { height: 1px; margin: 10px 6px; background: color-mix(in oklab, white 14%, transparent); font-size: 0; overflow: hidden; }
+  .sidebar-collapsed .sidebar nav > div:first-child .nav-group { display: none; }
+  .sidebar-collapsed .nav-button { justify-content: center; padding: 0; }
+  .sidebar-collapsed .nav-button span { display: none; }
+  .sidebar-collapsed .account { flex-direction: column; align-items: center; gap: 6px; margin: 0 8px; padding: 12px 4px; }
+  .sidebar-collapsed .account .avatar { margin-right: 0; }
+  .sidebar-collapsed .account > div p { display: none; }
+}
+@media (max-width: 720px) {
+  .sidebar-collapse-btn, .topbar-divider { display: none; }
+}
+
+/* Classes & sections cards: clean surface with accent top rule, structured
+   section/subject chips, non-overlapping edit button, and pinned footer. */
+.class-grid { gap: var(--gutter); align-items: stretch; }
+@media (min-width: 1320px) {
+  .class-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.class-card { display: flex; flex-direction: column; gap: 14px; padding: var(--space-card); border-top: 3px solid var(--card-accent, var(--teal)); background: linear-gradient(180deg, color-mix(in oklab, var(--card-accent, var(--teal)) 9%, var(--panel)) 0%, var(--panel) 84px); box-shadow: 0 1px 3px color-mix(in oklab, var(--foreground) 5%, transparent); transition: border-color .15s ease, box-shadow .15s ease; }
+.class-card:hover { box-shadow: 0 4px 14px color-mix(in oklab, var(--foreground) 8%, transparent); }
+.class-orange { --card-accent: var(--orange); }
+.class-mint { --card-accent: var(--teal); }
+.class-purple { --card-accent: var(--purple); }
+.class-blue { --card-accent: var(--blue); }
+.class-pink { --card-accent: var(--pink); }
+.class-lime { --card-accent: var(--lime); }
+.class-card > div.class-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.class-card-title { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
+.class-card-title h2 { font-size: var(--fs-lg); line-height: 1.25; }
+.class-card-count { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: color-mix(in oklab, var(--card-accent, var(--teal)) 14%, var(--panel)); border: 1px solid color-mix(in oklab, var(--card-accent, var(--teal)) 28%, var(--border)); color: color-mix(in oklab, var(--card-accent, var(--teal)) 75%, black); font-size: 12px; font-weight: 600; }
+.class-card-edit-btn { position: static; flex: none; width: 30px; height: 30px; opacity: .75; background: var(--panel); }
+.class-card:hover .class-card-edit-btn, .class-card-edit-btn:focus-visible { opacity: 1; }
+.class-card > div.class-card-block { display: flex; flex-direction: column; align-items: stretch; gap: 7px; }
+.class-card-subjects { flex: 1; }
+.class-card-label { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted-foreground); }
+.class-card-label small { font-size: 11px; font-weight: 600; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.class-card-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.class-section-chip { display: inline-flex; align-items: center; gap: 6px; height: 25px; padding: 0 9px; border-radius: 7px; background: color-mix(in oklab, var(--teal) 10%, var(--panel)); border: 1px solid color-mix(in oklab, var(--teal) 26%, var(--border)); font-size: 12px; color: var(--foreground); }
+.class-section-chip strong { font-weight: 700; color: color-mix(in oklab, var(--teal) 75%, black); }
+.class-section-chip em { font-style: normal; font-weight: 600; color: var(--muted-foreground); font-variant-numeric: tabular-nums; padding-left: 6px; border-left: 1px solid color-mix(in oklab, var(--teal) 24%, var(--border)); }
+.class-subject-chip { display: inline-flex; align-items: center; gap: 6px; height: 25px; padding: 0 9px; border-radius: 7px; background: var(--background); border: 1px solid var(--border); font-size: 12px; color: var(--foreground); }
+.class-subject-chip span { font-weight: 500; }
+.class-subject-chip b { font-weight: 600; font-size: 11.5px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; padding-left: 6px; border-left: 1px solid var(--border); }
+.class-card > div.class-card-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-foreground); }
+.class-weight-pills { display: inline-flex; align-items: center; gap: 6px; }
+.class-weight-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--background); border: 1px solid var(--border); font-size: 11.5px; font-weight: 600; color: var(--foreground); font-variant-numeric: tabular-nums; }
+
+/* Website Manage module: callout banner, tab counts, sectioned profile form,
+   upload bars, and structured media cards for Hero carousel & Photo gallery. */
+.wm-callout { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 16px; border-radius: 10px; border: 1px solid color-mix(in oklab, var(--teal) 28%, var(--border)); background: color-mix(in oklab, var(--teal) 8%, var(--panel)); color: var(--foreground); font-size: 12.5px; line-height: 1.45; }
+.wm-callout > svg { flex: none; color: var(--teal); }
+.finance-tab { display: inline-flex; align-items: center; gap: 7px; }
+.wm-tab-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; padding: 0 6px; border-radius: 999px; background: color-mix(in oklab, var(--foreground) 10%, transparent); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.finance-tab.active .wm-tab-count { background: color-mix(in oklab, var(--gold-foreground) 16%, transparent); color: var(--gold-foreground); }
+
+.wm-profile-form { display: grid; gap: 20px; padding: 16px; }
+.wm-brand-banner { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border); background: linear-gradient(120deg, color-mix(in oklab, var(--teal) 10%, var(--panel)), var(--background)); }
+.wm-brand-logo { width: 56px; height: 56px; flex: none; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid var(--panel); box-shadow: 0 2px 8px color-mix(in oklab, var(--foreground) 15%, transparent); }
+.wm-brand-copy { flex: 1; min-width: 200px; display: grid; gap: 2px; }
+.wm-brand-copy strong { font-size: 15px; color: var(--foreground); }
+.wm-brand-copy span { font-size: 12.5px; color: var(--muted-foreground); }
+.wm-brand-copy small { font-size: 11.5px; color: var(--muted-foreground); margin-top: 2px; }
+.wm-form-section { display: grid; gap: 14px; padding-top: 16px; border-top: 1px solid var(--border); }
+.wm-section-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.wm-section-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: var(--foreground); }
+.wm-section-head span { font-size: 12px; color: var(--muted-foreground); }
+.wm-form-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; }
+
+.wm-upload-bar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); background: color-mix(in oklab, var(--background) 65%, var(--panel)); }
+.wm-upload-grow { flex: 1 1 240px; min-width: 0; }
+.wm-upload-cat { flex: 0 1 170px; min-width: 140px; }
+.wm-upload-file { flex: 0 1 250px; min-width: 200px; }
+.wm-upload-bar > button { height: var(--h-control); }
+
+.wm-empty-state { display: flex; align-items: center; gap: 10px; padding: 20px 16px; border: 1px dashed var(--border); border-radius: 10px; color: var(--muted-foreground); font-size: 13px; }
+.wm-empty-state p { margin: 0; }
+
+.wm-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.wm-media-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 4%, transparent); }
+.wm-media-thumb { position: relative; aspect-ratio: 16 / 10; background: var(--background); overflow: hidden; border-bottom: 1px solid var(--border); }
+.wm-media-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wm-media-pill { position: absolute; top: 8px; left: 8px; padding: 3px 9px; border-radius: 999px; background: oklch(0.18 0.02 265 / 78%); color: #fff; font-size: 11px; font-weight: 600; backdrop-filter: blur(4px); }
+.wm-media-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 10px 12px; }
+.wm-media-caption { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--foreground); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wm-media-card > .wm-media-meta { padding: 8px 12px; }
+.wm-media-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wm-order-field { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-foreground); }
+.wm-order-field input { width: 58px; height: 28px; padding: 0 8px; font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.wm-icon-link { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: var(--muted-foreground); border: 1px solid transparent; transition: color .15s ease, background .15s ease; }
+.wm-icon-link:hover { color: var(--foreground); background: var(--background); border-color: var(--border); }
+td.row-actions .wm-icon-link { width: var(--h-compact); height: var(--h-compact); vertical-align: middle; }
+.wm-delete-icon { width: 28px !important; height: 28px !important; color: var(--muted-foreground); }
+.wm-delete-icon:hover { color: var(--red); background: color-mix(in oklab, var(--red) 10%, transparent); }
+.wm-doc-icon { display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 7px; background: color-mix(in oklab, var(--teal) 12%, var(--panel)); color: var(--teal); }
+
+/* Consistent vertical rhythm between consecutive panels/grids, and balanced
+   3-column layout for 6-card finance summary grids. */
+main > .panel + .panel, .panel + .finance-stat-grid, .panel + .stat-grid { margin-top: var(--gutter); }
+.finance-stat-grid { gap: var(--gutter); margin-bottom: var(--gutter); }
+.finance-stat-grid:has(> :nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  .finance-stat-grid:has(> :nth-child(6)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .finance-stat-grid:has(> :nth-child(6)) { grid-template-columns: 1fr; }
+}
+.stat { display: flex; flex-direction: column; }
+.stat > small { margin-top: auto; padding-top: 4px; line-height: 1.4; }
+.finance-filter-bar { display: grid; grid-template-columns: repeat(3, minmax(160px, 1fr)); gap: 12px; align-items: end; padding: 14px 16px; }
+@media (max-width: 680px) {
+  .finance-filter-bar { grid-template-columns: 1fr; }
+}
+
+/* Student Fees 6-field filter grid & Expenses filter bar. */
+.student-fees-filters { padding: 16px; display: grid; gap: 14px; }
+.student-fees-filter-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; align-items: end; }
+@media (max-width: 1200px) {
+  .student-fees-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .student-fees-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .student-fees-filter-grid { grid-template-columns: 1fr; }
+}
+.expenses-filter-bar { display: grid; grid-template-columns: minmax(160px, 240px) minmax(160px, 240px) 1fr; gap: 12px; align-items: end; padding: 14px 16px; }
+.expenses-filter-action { display: flex; justify-content: flex-end; align-items: center; }
+.expenses-filter-action > button { height: var(--h-control); }
+@media (max-width: 680px) {
+  .expenses-filter-bar { grid-template-columns: 1fr 1fr; }
+  .expenses-filter-action { grid-column: 1 / -1; justify-content: stretch; }
+  .expenses-filter-action > button { width: 100%; }
+}
+@media (max-width: 460px) {
+  .expenses-filter-bar { grid-template-columns: 1fr; }
+}
+
+/* Tablet responsiveness: collapse 2-column notices grid cleanly when the table
+   + form cannot both fit comfortably alongside the sidebar. */
+@media (max-width: 1120px) {
+  .notices-grid { grid-template-columns: 1fr; }
+}
+.dashboard-footer-tag { margin-top: var(--gutter); }
+.notice-form form button { width: auto; justify-self: end; }
+@media (max-width: 480px) {
+  .notice-form form button { width: 100%; justify-self: stretch; }
+}
